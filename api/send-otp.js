@@ -14,6 +14,6 @@ module.exports = async (req, res) => {
     }
     res.status(200).json({ verificationId: j.data.verificationId });
   } catch (e) {
-    res.status(500).json({ error: 'Server error' });
+    console.error(e); res.status(500).json({ error: 'Server error: ' + e.message });
   }
 };
