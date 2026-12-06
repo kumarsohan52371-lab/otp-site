@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mera App – Login</title>
+<style>
+:root{--bg:#f5f8fc;--card:#fff;--ink:#14213d;--muted:#8a94a6;--line:#d6e9e2;--green:#0f9060;--green-soft:#7fc4a8;--splash1:#d9eae6;--splash2:#e4ebf7;--splash3:#f6f1e6;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1520;--card:#18212f;--ink:#eef2f8;--muted:#8a94a6;--line:#2a3a4a;--green:#14a870;--green-soft:#2f7a5e;--splash1:#10222a;--splash2:#121a2c;--splash3:#1b1a14;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1520;--card:#18212f;--ink:#eef2f8;--muted:#8a94a6;--line:#2a3a4a;--green:#14a870;--green-soft:#2f7a5e;--splash1:#10222a;--splash2:#121a2c;--splash3:#1b1a14;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.screen{display:none;min-height:100%;max-width:480px;margin:0 auto;position:relative}
+.screen.on{display:block}
+#splash{overflow:hidden;background:linear-gradient(160deg,var(--splash1),var(--splash2) 55%,var(--splash3));height:100%}
+#splash .circle{position:absolute;left:70.7%;top:7.8%;width:82%;aspect-ratio:1;border-radius:50%;background:linear-gradient(135deg,#8fb4fb,#5f8ef7);opacity:0;transform:scale(.7);transform-origin:left center;animation:circIn .3s ease-out 0s forwards}
+#splash .dot{position:absolute;border-radius:50%;transform:translate(-50%,-50%) scale(0);animation:pop .2s cubic-bezier(.3,1.6,.5,1) forwards,floaty 1.6s ease-in-out infinite}
+#splash .ln{position:absolute;height:4px;border-radius:4px;background:#5fb391;transform:scaleX(0);transform-origin:left center;animation:grow .2s ease-out forwards}
+@keyframes circIn{to{opacity:1;transform:scale(1)}}
+@keyframes pop{to{transform:translate(-50%,-50%) scale(1)}}
+@keyframes floaty{50%{margin-top:-8px}}
+@keyframes grow{to{transform:scaleX(1)}}
+@keyframes cardIn{0%{opacity:0;transform:translate(-50%,-50%) rotate(-38deg) scale(.6)}100%{opacity:1;transform:translate(-50%,-50%) rotate(-20deg) scale(1)}}
+#splash .tilt{position:absolute;left:50%;top:50.5%;width:85%;aspect-ratio:1.4;background:var(--card);border-radius:34px;opacity:0;transform:translate(-50%,-50%) rotate(-20deg);box-shadow:0 20px 40px rgba(0,0,0,.14);display:flex;align-items:center;justify-content:center;overflow:hidden;animation:cardIn .3s cubic-bezier(.2,.9,.3,1) .55s forwards}
+#splash .tilt::before{content:"";position:absolute;right:0;top:0;width:34%;height:30%;background:linear-gradient(135deg,rgba(250,235,190,.8),rgba(250,235,190,0));clip-path:polygon(0 0,100% 0,100% 100%)}
+
+/* Splash Logo Box (White Rounded Square) */
+.logo{width:min(36vw,164px);height:min(36vw,164px);border-radius:30px;background:#ffffff;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 26px rgba(0,0,0,.12);border:1px solid rgba(0,0,0,.04);overflow:hidden;padding:10px}
+.logo svg{width:100%;height:100%;display:block;overflow:visible}
+
+/* Login Page Logo (No White Box, Direct on Background) */
+.login-logo{width:240px;height:195px;margin:0 auto;display:flex;align-items:center;justify-content:center;background:transparent;box-shadow:none;border:none}
+.login-logo svg{width:100%;height:100%;display:block;overflow:visible}
+
+.wrap{padding:46px 14.7% 24px}
+.field{display:flex;align-items:center;gap:12px;background:var(--card);border:1.5px solid var(--line);border-radius:999px;padding:0 16px;height:46px;margin-bottom:14px}
+.field svg{width:22px;height:22px;stroke:var(--green);fill:none;stroke-width:1.8;flex:none}
+.field input{flex:1;min-width:0;border:0;outline:0;background:transparent;font-size:15px;color:var(--ink);height:100%}
+.field input::placeholder{color:var(--muted)}
+.cc{color:var(--green);font-weight:700;padding-right:12px;border-right:1.5px solid var(--line)}
+.send{background:var(--green-soft);color:#fff;border:0;border-radius:10px;padding:7px 12px;font-weight:700;font-size:13px;cursor:pointer}
+.row{display:flex;justify-content:space-between;align-items:center;margin:2px 4px 18px;font-size:13px}
+a,.link{color:var(--green);text-decoration:underline;cursor:pointer}
+label.chk{display:flex;align-items:center;gap:8px;color:var(--green);cursor:pointer}
+.chk input{appearance:none;width:18px;height:18px;border-radius:50%;background:var(--card);border:2px solid var(--green-soft);display:grid;place-content:center;margin:0}
+.chk input:checked{background:var(--green);border-color:var(--green)}
+.chk input:checked::after{content:"✓";color:#fff;font-size:12px;font-weight:700}
+.btn{display:block;width:100%;height:46px;border:0;border-radius:999px;background:var(--green);color:#fff;font-size:18px;font-weight:700;box-shadow:0 6px 14px rgba(15,144,96,.28);cursor:pointer;margin-top:6px}
+.center{text-align:center}
+.top{display:flex;align-items:center;height:52px;background:var(--card);padding:0 14px;position:sticky;top:env(safe-area-inset-top,0px)}
+.top h1{flex:1;text-align:center;margin:0 36px 0 0;color:var(--green);font-size:20px}
+.back{background:none;border:0;cursor:pointer;width:36px;height:36px;padding:0}
+.back svg{width:24px;height:24px;stroke:var(--green);stroke-width:2.4;fill:none}
+.ver{position:absolute;right:20px;bottom:16px;color:var(--muted);letter-spacing:2px}
+.msg{min-height:22px;text-align:center;color:var(--green);font-size:15px;margin-top:14px}
+.msg.err{color:#d64545}
+
+.ovl{--u:calc(min(100vw,480px)/1159);position:fixed;inset:0;display:none;z-index:50}
+.ovl.on{display:block}
+.box{position:absolute;left:50%;top:51.05%;transform:translate(-50%,-50%);width:calc(387*var(--u));height:calc(309*var(--u));border-radius:calc(26*var(--u));background:rgba(58,58,62,.93);color:#fff;font:400 calc(44*var(--u))/1 Roboto,"Segoe UI",system-ui,-apple-system,sans-serif}
+.box span{position:absolute;left:0;right:0;text-align:center;white-space:nowrap}
+.lt{top:calc(198*var(--u))}
+.st{top:calc(224*var(--u))}
+.ring{position:absolute;left:calc(156.5*var(--u));top:calc(72.5*var(--u));width:calc(75*var(--u));height:calc(75*var(--u));border-radius:50%;background:conic-gradient(from 135deg,rgba(255,255,255,.95) 0deg,rgba(255,255,255,.3) 290deg,rgba(255,255,255,0) 330deg,rgba(255,255,255,0) 360deg);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 4*var(--u)),#000 calc(100% - 3.5*var(--u)));mask:radial-gradient(farthest-side,transparent calc(100% - 4*var(--u)),#000 calc(100% - 3.5*var(--u)));animation:rot .9s linear infinite reverse}
+.tick{position:absolute;left:calc(114*var(--u));top:calc(63*var(--u));width:calc(157.5*var(--u));height:calc(115*var(--u))}
+@keyframes rot{to{transform:rotate(360deg)}}
+.btn:disabled{opacity:.6;cursor:default}
+@media (prefers-reduced-motion:reduce){.ring{animation-duration:2.4s}}
+
+.splash-logo{opacity:0;animation:splashLogoIn .35s cubic-bezier(.2,.9,.3,1) .65s forwards}
+@keyframes splashLogoIn{0%{opacity:0;transform:translate(-50%,-50%) scale(.65)}100%{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+</style>
+</head>
+<body>
+
+<div id="splash" class="screen on">
+  <div class="circle"></div>
+  <div class="dot" style="left:28.4%;top:43.7%;width:4.7%;aspect-ratio:1;background:#36a07a;animation-delay:.1s,.3s"></div>
+  <div class="dot" style="left:71.6%;top:45.6%;width:3.1%;aspect-ratio:1;background:#4f78dd;animation-delay:.15s,.35s"></div>
+  <div class="dot" style="left:79.8%;top:55.4%;width:3.6%;aspect-ratio:1;background:#7bbfa7;animation-delay:.2s,.4s"></div>
+  <div class="dot" style="left:33.2%;top:59.2%;width:2.4%;aspect-ratio:1;background:#f2c75a;animation-delay:.25s,.45s"></div>
+  <div class="ln" style="left:19.2%;top:62.9%;width:11.6%;animation-delay:.25s"></div>
+  <div class="ln" style="left:22.8%;top:66.8%;width:7.9%;animation-delay:.3s;opacity:.85"></div>
+  <div class="ln" style="left:26.4%;top:70.7%;width:5.5%;animation-delay:.35s;opacity:.7"></div>
+  <div class="tilt"></div>
+  <div class="logo splash-logo" style="position:absolute;left:50%;top:50.5%;transform:translate(-50%,-50%);z-index:2" aria-label="YONO PAY">
+    <svg viewBox="0 0 260 220" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="yGoldFace1" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#fff4b8"/>
+          <stop offset="28%" stop-color="#f5c946"/>
+          <stop offset="65%" stop-color="#d49817"/>
+          <stop offset="100%" stop-color="#f7d560"/>
+        </linearGradient>
+        <linearGradient id="yGoldEdge1" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#b57b0c"/>
+          <stop offset="100%" stop-color="#6e4702"/>
+        </linearGradient>
+        <linearGradient id="yHighlight1" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.75"/>
+          <stop offset="100%" stop-color="#ffe07d" stop-opacity="0.1"/>
+        </linearGradient>
+        <filter id="yDrop1" x="-15%" y="-15%" width="130%" height="135%">
+          <feDropShadow dx="0" dy="3" stdDeviation="2.5" flood-color="#5a3b03" flood-opacity="0.38"/>
+        </filter>
+      </defs>
+      <g filter="url(#yDrop1)">
+        <!-- Big Top 3D Y -->
+        <path d="M 65 20 C 72 24 76 30 82 39 L 117 95 L 117 148 L 135 137 L 135 95 L 179 25 C 183 20 186 18 190 16 L 160 16 L 128 69 L 97 16 L 62 16 Z" fill="url(#yGoldEdge1)" stroke="#7a5104" stroke-width="1.5" stroke-linejoin="round"/>
+        <path d="M 62 16 C 69 20 73 26 79 35 L 114 91 L 114 146 L 131 135 L 131 91 L 175 21 C 179 16 182 15 186 14 L 158 14 L 125 67 L 94 14 L 62 14 Z" fill="url(#yGoldFace1)" stroke="#ffe999" stroke-width="1" stroke-linejoin="round"/>
+        <path d="M 68 17 L 93 17 L 125 71 L 125 82 L 82 32 C 76 24 72 20 68 17 Z" fill="url(#yHighlight1)"/>
+
+        <!-- Bottom Left Curved 3D Y -->
+        <path d="M 22 126 C 27 129 30 133 34 140 L 52 166 L 34 196 C 30 202 27 205 23 207 L 43 207 L 64 173 L 94 126 L 76 126 L 59 154 L 42 126 Z" fill="url(#yGoldEdge1)" stroke="#7a5104" stroke-width="1.2" stroke-linejoin="round"/>
+        <path d="M 20 124 C 25 127 28 131 32 138 L 50 164 L 32 194 C 28 200 25 203 21 205 L 40 205 L 61 171 L 91 124 L 74 124 L 57 152 L 40 124 Z" fill="url(#yGoldFace1)" stroke="#ffe999" stroke-width="0.8" stroke-linejoin="round"/>
+
+        <!-- ONO PAY 3D Text -->
+        <text x="86" y="182" font-family="'Arial Black', 'Trebuchet MS', sans-serif" font-weight="900" font-size="31" letter-spacing="0.5" fill="url(#yGoldEdge1)" stroke="#6e4702" stroke-width="2.5" stroke-linejoin="round">ONO PAY</text>
+        <text x="85" y="180.5" font-family="'Arial Black', 'Trebuchet MS', sans-serif" font-weight="900" font-size="31" letter-spacing="0.5" fill="url(#yGoldFace1)" stroke="#fff0aa" stroke-width="0.6" stroke-linejoin="round">ONO PAY</text>
+      </g>
+    </svg>
+  </div>
+</div>
+
+<div id="login" class="screen">
+  <div class="wrap">
+    <div class="login-logo" aria-label="YONO PAY">
+      <svg viewBox="0 0 260 220" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="yGoldFace2" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#fff4b8"/>
+            <stop offset="28%" stop-color="#f5c946"/>
+            <stop offset="65%" stop-color="#d49817"/>
+            <stop offset="100%" stop-color="#f7d560"/>
+          </linearGradient>
+          <linearGradient id="yGoldEdge2" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#b57b0c"/>
+            <stop offset="100%" stop-color="#6e4702"/>
+          </linearGradient>
+          <linearGradient id="yHighlight2" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#ffffff" stop-opacity="0.75"/>
+            <stop offset="100%" stop-color="#ffe07d" stop-opacity="0.1"/>
+          </linearGradient>
+          <filter id="yDrop2" x="-15%" y="-15%" width="130%" height="135%">
+            <feDropShadow dx="0" dy="3" stdDeviation="2.5" flood-color="#5a3b03" flood-opacity="0.38"/>
+          </filter>
+        </defs>
+        <g filter="url(#yDrop2)">
+          <!-- Big Top 3D Y -->
+          <path d="M 65 20 C 72 24 76 30 82 39 L 117 95 L 117 148 L 135 137 L 135 95 L 179 25 C 183 20 186 18 190 16 L 160 16 L 128 69 L 97 16 L 62 16 Z" fill="url(#yGoldEdge2)" stroke="#7a5104" stroke-width="1.5" stroke-linejoin="round"/>
+          <path d="M 62 16 C 69 20 73 26 79 35 L 114 91 L 114 146 L 131 135 L 131 91 L 175 21 C 179 16 182 15 186 14 L 158 14 L 125 67 L 94 14 L 62 14 Z" fill="url(#yGoldFace2)" stroke="#ffe999" stroke-width="1" stroke-linejoin="round"/>
+          <path d="M 68 17 L 93 17 L 125 71 L 125 82 L 82 32 C 76 24 72 20 68 17 Z" fill="url(#yHighlight2)"/>
+
+          <!-- Bottom Left Curved 3D Y -->
+          <path d="M 22 126 C 27 129 30 133 34 140 L 52 166 L 34 196 C 30 202 27 205 23 207 L 43 207 L 64 173 L 94 126 L 76 126 L 59 154 L 42 126 Z" fill="url(#yGoldEdge2)" stroke="#7a5104" stroke-width="1.2" stroke-linejoin="round"/>
+          <path d="M 20 124 C 25 127 28 131 32 138 L 50 164 L 32 194 C 28 200 25 203 21 205 L 40 205 L 61 171 L 91 124 L 74 124 L 57 152 L 40 124 Z" fill="url(#yGoldFace2)" stroke="#ffe999" stroke-width="0.8" stroke-linejoin="round"/>
+
+          <!-- ONO PAY 3D Text -->
+          <text x="86" y="182" font-family="'Arial Black', 'Trebuchet MS', sans-serif" font-weight="900" font-size="31" letter-spacing="0.5" fill="url(#yGoldEdge2)" stroke="#6e4702" stroke-width="2.5" stroke-linejoin="round">ONO PAY</text>
+          <text x="85" y="180.5" font-family="'Arial Black', 'Trebuchet MS', sans-serif" font-weight="900" font-size="31" letter-spacing="0.5" fill="url(#yGoldFace2)" stroke="#fff0aa" stroke-width="0.6" stroke-linejoin="round">ONO PAY</text>
+        </g>
+      </svg>
+    </div>
+    <div style="height:26px"></div>
+    <div class="field">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="10" r="3.5"/><path d="M5.5 19c1.5-3 4-4 6.5-4s5 1 6.5 4"/></svg>
+      <input id="lu" type="tel" inputmode="numeric" maxlength="10" pattern="[0-9]*" placeholder="Phone" autocomplete="off" autocorrect="off" spellcheck="false" oninput="this.value=this.value.replace(/\D/g,'').slice(0,10)">
+    </div>
+    <div class="field">
+      <svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+      <input id="lp" type="password" placeholder="Password" autocomplete="current-password">
+    </div>
+    <div class="row">
+      <span class="link" onclick="go('register')">Register</span>
+      <label class="chk"><input type="checkbox" checked> Remember Me</label>
+    </div>
+    <label class="chk center" style="justify-content:center;margin-bottom:14px;font-size:13px"><input id="agree" type="checkbox" checked> <span>Agree <span class="link">"User Privacy Agreement"</span></span></label>
+    <button class="btn" id="sb" onclick="signin()">Sign In</button>
+    <div class="msg" id="lm"></div>
+    <div class="center" style="margin-top:26px;font-size:15px"><span class="link" onclick="go('reset')">Forget Password</span></div>
+  </div>
+  <div class="ver">v1.0.0</div>
+</div>
+
+<div id="register" class="screen">
+  <div class="top">
+    <button class="back" onclick="go('login')" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M20 12H4M10 5l-7 7 7 7"/></svg></button>
+    <h1>Register</h1>
+  </div>
+  <div style="padding:14px 14.7%">
+    <div class="field">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="10" r="3.5"/><path d="M5.5 19c1.5-3 4-4 6.5-4s5 1 6.5 4"/></svg>
+      <input id="ru" placeholder="User Name">
+    </div>
+    <div class="field">
+      <svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+      <input id="rp" type="password" placeholder="Password">
+    </div>
+    <div class="field">
+      <svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>
+      <span class="cc">+91</span>
+      <input id="rph" inputmode="numeric" maxlength="10" placeholder="Phone" type="tel" pattern="[0-9]*" autocomplete="off" oninput="this.value=this.value.replace(/\D/g,'').slice(0,10)">
+    </div>
+    <div class="field">
+      <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+      <input id="ro" inputmode="numeric" placeholder="OTP Code">
+      <button class="send" onclick="sendOtp(this)">Send</button>
+    </div>
+    <div class="field">
+      <svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>
+      <input id="ri" placeholder="Invite Code (optional)">
+    </div>
+    <button class="btn" id="sgb" onclick="signup()">Sign Up</button>
+    <div class="msg" id="rm"></div>
+  </div>
+</div>
+
+<div id="reset" class="screen">
+  <div class="top">
+    <button class="back" onclick="go('login')" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M20 12H4M10 5l-7 7 7 7"/></svg></button>
+    <h1>Reset Password</h1>
+  </div>
+  <div style="padding:14px 14.7%">
+    <div class="field">
+      <svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>
+      <span class="cc">+91</span>
+      <input id="fph" inputmode="numeric" maxlength="10" placeholder="Phone" type="tel" pattern="[0-9]*" autocomplete="off" oninput="this.value=this.value.replace(/\D/g,'').slice(0,10)">
+    </div>
+    <div class="field">
+      <svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+      <input id="fp" type="password" placeholder="New Password" autocomplete="new-password">
+    </div>
+    <div class="field">
+      <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+      <input id="fo" inputmode="numeric" placeholder="OTP Code">
+      <button class="send" onclick="sendOtp(this,'fph','fm')">Send</button>
+    </div>
+    <button class="btn" id="rsb" style="margin-top:14px" onclick="resetPw()">Reset Password</button>
+    <div class="msg" id="fm"></div>
+  </div>
+</div>
+
+<div id="loading" class="ovl" aria-live="polite"><div class="box"><div class="ring" role="status"></div><span class="lt">Loading</span></div></div>
+<div id="signed" class="ovl"><div class="box"><svg class="tick" viewBox="240 138 315 230" aria-hidden="true"><path fill="#fff" stroke="#fff" stroke-width="8" stroke-linejoin="round" d="M262 250L341 294L534 150L543 155L540 166L350 353L342 355L254 274Z"/></svg><span class="st">Signed in</span></div></div>
+
+<script>
+var verificationId=null;
+function go(id){document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('on')});document.getElementById(id).classList.add('on');window.scrollTo(0,0)}
+setTimeout(function(){
+  try{
+    var saved=JSON.parse(localStorage.getItem('user')||'null');
+    if(saved&&saved.username){window.location.href='./wallet-app.html';return;}
+  }catch(e){}
+  go('login');
+},1500);
+function say(id,t,e){var m=document.getElementById(id);m.textContent=t;m.className='msg'+(e?' err':'')}
+function post(url,body){return fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).then(function(r){return r.json().catch(function(){return{}}).then(function(j){return{ok:r.ok,data:j}})})}
+function signin(){
+  var u=document.getElementById('lu').value.trim(),p=document.getElementById('lp').value;
+  if(!/^[6-9]\d{9}$/.test(u))return say('lm','Please enter a valid 10-digit phone number',1);
+  if(!p)return say('lm','Please enter your password',1);
+  if(!document.getElementById('agree').checked)return say('lm','Please accept the User Privacy Agreement',1);
+  say('lm','');
+  var l=document.getElementById('loading'),t=document.getElementById('signed'),b=document.getElementById('sb');
+  b.disabled=true;b.textContent='Submitting...';l.classList.add('on');
+  var wait=new Promise(function(r){setTimeout(r,1200)});
+  Promise.all([post('/api/login',{mobile:u,password:p}),wait]).then(function(x){
+    var r=x[0];
+    l.classList.remove('on');b.disabled=false;b.textContent='Sign In';
+    if(!r.ok||!r.data.ok)return say('lm',(r.data&&r.data.error)||'Login failed, please try again',1);
+    localStorage.setItem('user',JSON.stringify({id:r.data.id||'',username:r.data.username,phone:u}));
+    t.classList.add('on');
+    setTimeout(function(){window.location.href='./wallet-app.html'},900)
+  }).catch(function(){l.classList.remove('on');b.disabled=false;b.textContent='Sign In';say('lm','Network error',1)})
+}
+function sendOtp(b,pid,mid){
+  pid=pid||'rph';mid=mid||'rm';
+  var ph=document.getElementById(pid).value.trim();
+  if(!/^[6-9]\d{9}$/.test(ph))return say(mid,'Please enter a valid 10-digit phone number',1);
+  b.disabled=true;b.textContent='...';
+  post('/api/send-otp',{mobile:ph}).then(function(r){
+    if(!r.ok||!r.data.verificationId){b.disabled=false;b.textContent='Send';return say(mid,(r.data&&r.data.error)||'Failed to send OTP, please try again later',1)}
+    verificationId=r.data.verificationId;
+    say(mid,'OTP has been sent');
+    var n=30;b.textContent=n+'s';
+    var t=setInterval(function(){n--;if(n<=0){clearInterval(t);b.disabled=false;b.textContent='Send'}else b.textContent=n+'s'},1000);
+  }).catch(function(){b.disabled=false;b.textContent='Send';say(mid,'Network error',1)})
+}
+function signup(){
+  var un=document.getElementById('ru').value.trim(),pw=document.getElementById('rp').value,ph=document.getElementById('rph').value.trim(),code=document.getElementById('ro').value.trim();
+  if(!un||!pw||!ph||!code)return say('rm','Please fill in all required fields',1);
+  if(!/^[A-Za-z0-9_]{3,20}$/.test(un))return say('rm','Username must be 3-20 characters (letters, numbers, _)',1);
+  if(pw.length<6)return say('rm','Password must be at least 6 characters',1);
+  if(!verificationId)return say('rm','Please send OTP first (tap Send)',1);
+  var btn=document.getElementById('sgb');btn.disabled=true;
+  post('/api/register',{username:un,password:pw,mobile:ph,code:code,verificationId:verificationId,invite:document.getElementById('ri').value.trim()}).then(function(r){
+    btn.disabled=false;
+    if(r.ok&&r.data.registered){
+      say('rm','Account created! Please Sign In now');
+      setTimeout(function(){document.getElementById('lu').value=ph;document.getElementById('lp').value='';verificationId=null;go('login')},1200)
+    } else say('rm',(r.data&&r.data.error)||'Registration failed, please try again',1)
+  }).catch(function(){btn.disabled=false;say('rm','Network error',1)})
+}
+function resetPw(){
+  var ph=document.getElementById('fph').value.trim(),pw=document.getElementById('fp').value,code=document.getElementById('fo').value.trim();
+  if(!ph||!pw||!code)return say('fm','Please fill in all fields',1);
+  if(pw.length<6)return say('fm','Password must be at least 6 characters',1);
+  if(!verificationId)return say('fm','Please send OTP first (tap Send)',1);
+  var btn=document.getElementById('rsb');btn.disabled=true;
+  post('/api/reset-password',{mobile:ph,code:code,verificationId:verificationId,password:pw}).then(function(r){
+    btn.disabled=false;
+    if(r.ok&&r.data.reset){
+      say('fm','Password reset successful! Please Sign In now');
+      setTimeout(function(){document.getElementById('lu').value=ph;document.getElementById('lp').value='';verificationId=null;go('login')},1200)
+    } else say('fm',(r.data&&r.data.error)||'Password reset failed, please try again',1)
+  }).catch(function(){btn.disabled=false;say('fm','Network error',1)})
+}
+</script>
+</body>
+</html>
