@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wallet</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#e9edf3;display:flex;justify-content:center;color:#111}
+/* calc(var(--u)*1) = 1px of the original 1159px-wide screenshot */
+.app{--u:calc(min(100vw,430px)/1159);width:calc(var(--u)*1159);min-height:max(100vh,calc(var(--u)*2576));background:#f7f8fc;position:relative;overflow:hidden}
+.abs{position:absolute}
+button{font-family:inherit;border:0;background:none;cursor:pointer}
+
+
+.view{position:absolute;left:0;top:0;width:100%;height:100%;display:none}
+.view.show{display:block}
+/* header */
+.avatar{left:calc(var(--u)*41);top:calc(var(--u)*75);width:calc(var(--u)*132);height:calc(var(--u)*132);border-radius:50%;background:#e4edfb;display:grid;place-items:center;overflow:hidden}
+.avatar svg{width:calc(var(--u)*132);height:calc(var(--u)*132)}
+.name{left:calc(var(--u)*201);top:calc(var(--u)*66);font-size:calc(var(--u)*66.5);font-weight:700;line-height:calc(var(--u)*80);color:#0d0d0d}
+.id{left:calc(var(--u)*201);top:calc(var(--u)*157);font-size:calc(var(--u)*52);line-height:calc(var(--u)*64);color:#222;letter-spacing:0}
+.copy{left:calc(var(--u)*500);top:calc(var(--u)*156);width:calc(var(--u)*87);height:calc(var(--u)*59);border-radius:calc(var(--u)*30);background:#e3e6ec;display:grid;place-items:center}
+.copy svg{width:calc(var(--u)*34);height:calc(var(--u)*34)}
+.bell{left:calc(var(--u)*1015);top:calc(var(--u)*91);width:calc(var(--u)*96);height:calc(var(--u)*96)}
+.bell svg{width:calc(var(--u)*96);height:calc(var(--u)*96)}
+
+/* balance */
+.balance{left:calc(var(--u)*41);top:calc(var(--u)*261);width:calc(var(--u)*1077);height:calc(var(--u)*480);border-radius:calc(var(--u)*52);background:linear-gradient(135deg,#0b9d5c,#10a35f);overflow:hidden;color:#fff}
+.circ{position:absolute;border-radius:50%}
+.b-lab{left:calc(var(--u)*67);top:calc(var(--u)*72);font-size:calc(var(--u)*47);font-weight:700;line-height:calc(var(--u)*60)}
+.b-rs{left:calc(var(--u)*67);top:calc(var(--u)*185);font-size:calc(var(--u)*80);font-weight:700;line-height:calc(var(--u)*110)}
+.b-amt{left:calc(var(--u)*134);top:calc(var(--u)*145);font-size:calc(var(--u)*112);font-weight:800;line-height:calc(var(--u)*160)}
+.detail{left:calc(var(--u)*688);top:calc(var(--u)*298);width:calc(var(--u)*323);height:calc(var(--u)*106);border-radius:calc(var(--u)*53);background:#f6fbf8;color:#0b0b0b;font-size:calc(var(--u)*46);font-weight:700;padding-top:calc(var(--u)*6);box-shadow:0 calc(var(--u)*4) calc(var(--u)*14) rgba(0,0,0,.12)}
+
+/* strip */
+.strip{left:calc(var(--u)*41);top:calc(var(--u)*780);width:calc(var(--u)*1077);height:calc(var(--u)*231);border-radius:calc(var(--u)*52);background:linear-gradient(135deg,#088a50,#16a863);overflow:hidden;color:#fff}
+.strip .l{position:absolute;font-size:calc(var(--u)*52);font-weight:500;line-height:calc(var(--u)*64)}
+.strip .v{position:absolute;font-size:calc(var(--u)*52);font-weight:700;line-height:calc(var(--u)*64)}
+.strip .ar{position:absolute;width:calc(var(--u)*44);height:calc(var(--u)*52)}
+.strip .dv{position:absolute;left:calc(var(--u)*538);top:calc(var(--u)*58);width:calc(var(--u)*2);height:calc(var(--u)*117);background:rgba(255,255,255,.3)}
+
+/* actions */
+.act{top:calc(var(--u)*1050);width:calc(var(--u)*180);height:calc(var(--u)*260);text-align:center;display:flex;flex-direction:column;justify-content:flex-start;align-items:center}
+.act .box{width:calc(var(--u)*180);height:calc(var(--u)*160);border-radius:calc(var(--u)*42);background:#eefaf5;display:grid;place-items:center}
+.act .box svg{width:calc(var(--u)*144);height:calc(var(--u)*144)}
+.act .t{display:block;margin-top:calc(var(--u)*34);font-size:calc(var(--u)*43);font-weight:600;line-height:calc(var(--u)*56);color:#0d0d0d}
+.badge{left:calc(var(--u)*118);top:calc(var(--u)*1037);height:calc(var(--u)*49);width:calc(var(--u)*127);border-radius:calc(var(--u)*25);background:#0d9f5b;color:#fff;font-size:calc(var(--u)*26);font-weight:700;line-height:calc(var(--u)*49);text-align:center;box-shadow:0 calc(var(--u)*2) calc(var(--u)*6) rgba(0,0,0,.15);z-index:2}
+
+/* newcomer */
+.new{left:calc(var(--u)*41);top:calc(var(--u)*1336);width:calc(var(--u)*1077);height:calc(var(--u)*354);border-radius:calc(var(--u)*52);background:linear-gradient(135deg,#d6dce8,#cfd6e3);overflow:hidden}
+.new .cap{position:absolute;left:calc(var(--u)*43);top:calc(var(--u)*47);font-size:calc(var(--u)*33);font-weight:700;letter-spacing:calc(var(--u)*3.4);color:#5b6475;line-height:calc(var(--u)*40)}
+.new h2{position:absolute;left:calc(var(--u)*43);top:calc(var(--u)*96);font-size:calc(var(--u)*73);font-weight:800;line-height:calc(var(--u)*90);color:#1d2840}
+.new p{position:absolute;left:calc(var(--u)*43);top:calc(var(--u)*201);width:calc(var(--u)*700);font-size:calc(var(--u)*38.5);line-height:calc(var(--u)*58);color:#6b7280}
+.new .pill{position:absolute;left:calc(var(--u)*737);top:calc(var(--u)*42);width:calc(var(--u)*299);height:calc(var(--u)*75);border-radius:calc(var(--u)*38);background:#e7eaf0;color:#575f6e;font-size:calc(var(--u)*33);font-weight:700;line-height:calc(var(--u)*86);text-align:center}
+
+/* transactions */
+.tx{left:calc(var(--u)*41);top:calc(var(--u)*1730);width:calc(var(--u)*1077);height:calc(var(--u)*560);border-radius:calc(var(--u)*52);background:#fff}
+.tx h3{position:absolute;left:calc(var(--u)*41);top:calc(var(--u)*50);font-size:calc(var(--u)*52);font-weight:800;line-height:calc(var(--u)*62)}
+.tx a{position:absolute;right:calc(var(--u)*38);top:calc(var(--u)*48);font-size:calc(var(--u)*40);font-weight:600;color:#2a6ff0;text-decoration:none;line-height:calc(var(--u)*60)}
+.tx p{position:absolute;left:0;right:0;top:calc(var(--u)*200);text-align:center;font-size:calc(var(--u)*40);color:#8b919b}
+
+/* robot */
+.robot{right:calc(var(--u)*8);top:calc(var(--u)*2073);width:calc(var(--u)*158);height:calc(var(--u)*127)}
+
+.title{left:0;right:0;top:calc(var(--u)*194);text-align:center;font-size:calc(var(--u)*68);font-weight:700;line-height:calc(var(--u)*90);color:#0d8a58}
+
+.card{left:calc(var(--u)*38);top:calc(var(--u)*356);width:calc(var(--u)*1083);height:calc(var(--u)*706);border-radius:calc(var(--u)*56);background:linear-gradient(100deg,#0d8f5e 0%,#119c63 45%,#13a566 100%);overflow:hidden;box-shadow:0 calc(var(--u)*14) calc(var(--u)*34) rgba(10,100,60,.22);color:#fff}
+.circ{position:absolute;border-radius:50%}
+.cb{left:calc(var(--u)*100);top:calc(var(--u)*83);font-size:calc(var(--u)*50.5);font-weight:400;line-height:calc(var(--u)*64)}
+.pct{left:calc(var(--u)*98);top:calc(var(--u)*150);font-size:calc(var(--u)*124);font-weight:800;line-height:calc(var(--u)*156);letter-spacing:calc(var(--u)*-2)}
+.pbar{position:absolute;bottom:calc(var(--u)*430);width:calc(var(--u)*61)}
+.pbox{position:absolute;border:calc(var(--u)*2) solid rgba(255,255,255,.38);background:rgba(255,255,255,.2);border-radius:calc(var(--u)*24)}
+.pbox .l{position:absolute;left:calc(var(--u)*18);top:calc(var(--u)*6);font-size:calc(var(--u)*30);line-height:calc(var(--u)*40);font-weight:500;color:#fff}
+.pbox .v{position:absolute;left:0;right:0;text-align:center;font-size:calc(var(--u)*48);font-weight:700;line-height:calc(var(--u)*56)}
+
+.warn{left:calc(var(--u)*50);width:calc(var(--u)*1059);top:calc(var(--u)*1103);text-align:center;font-size:calc(var(--u)*38);font-weight:500;line-height:calc(var(--u)*56);color:#10945f}
+.warn svg{width:calc(var(--u)*36);height:calc(var(--u)*34);vertical-align:calc(var(--u)*-3);margin-right:calc(var(--u)*10)}
+
+.tabs{left:0;top:calc(var(--u)*1258);width:calc(var(--u)*1159);height:calc(var(--u)*110);overflow-x:auto;overflow-y:hidden;scrollbar-width:none;white-space:nowrap;padding:0 0 calc(var(--u)*14) calc(var(--u)*40);display:flex;gap:calc(var(--u)*23)}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;height:calc(var(--u)*96);padding:0 calc(var(--u)*38);border-radius:calc(var(--u)*48);background:#ececec;color:#555;font-size:calc(var(--u)*44);font-weight:500;line-height:calc(var(--u)*96);display:flex;align-items:center;gap:calc(var(--u)*14);padding-top:calc(var(--u)*6)}
+.tab.on{background:#0a8a5a;color:#fff;box-shadow:0 calc(var(--u)*10) calc(var(--u)*22) rgba(80,130,240,.18)}
+.tab svg{width:calc(var(--u)*27);height:calc(var(--u)*42)}
+
+.list{left:calc(var(--u)*40);top:calc(var(--u)*1403);width:calc(var(--u)*1079);height:calc(var(--u)*371);border-radius:calc(var(--u)*42);background:#fff;border:calc(var(--u)*2) solid #eef0f5;box-shadow:0 calc(var(--u)*2) calc(var(--u)*10) rgba(0,0,0,.03)}
+.list p{position:absolute;left:0;right:0;top:calc(var(--u)*162);text-align:center;font-size:calc(var(--u)*42);line-height:calc(var(--u)*56);color:#6b7280}
+
+/* nav */
+nav{position:absolute;left:0;right:0;bottom:0;height:calc(var(--u)*304);background:#fff}
+nav .it{position:absolute;top:0;width:calc(var(--u)*231);height:calc(var(--u)*304);text-align:center}
+nav .it svg{position:absolute;left:calc(var(--u)*73);top:calc(var(--u)*52);width:calc(var(--u)*86);height:calc(var(--u)*86)}
+nav .it.home svg{left:calc(var(--u)*61);top:calc(var(--u)*44);width:calc(var(--u)*108);height:calc(var(--u)*108)}
+nav .it[data-view=stats] svg{top:calc(var(--u)*47);height:calc(var(--u)*97)}
+nav .it.pay svg{left:calc(var(--u)*65);top:calc(var(--u)*47);width:calc(var(--u)*100);height:calc(var(--u)*100)}
+nav .it span{position:absolute;left:0;right:0;top:var(--lt,calc(var(--u)*158));font-size:var(--fs,calc(var(--u)*32));font-weight:700;letter-spacing:calc(var(--u)*2.5);line-height:calc(var(--u)*42);color:#8a8f98}
+nav .it.on span{color:#0d9f5b}
+nav .it{color:#c3c6cc}
+nav .it.on{color:#0d9f5b}
+nav .it svg{fill:currentColor}
+nav .it{cursor:pointer}
+nav .fab{position:absolute;left:calc(var(--u)*496);top:calc(var(--u)*44);width:calc(var(--u)*168);height:calc(var(--u)*168);border-radius:50%;background:#f2c22e}
+nav .fab svg{position:absolute;left:calc(var(--u)*30);top:calc(var(--u)*29);width:calc(var(--u)*108);height:calc(var(--u)*114)}
+
+
+.t-title{left:0;right:0;top:calc(var(--u)*191);text-align:center;font-size:calc(var(--u)*74);font-weight:800;line-height:calc(var(--u)*90);color:#0d8a58;letter-spacing:calc(var(--u)*-1)}
+.t-sub{left:0;right:0;top:calc(var(--u)*342);text-align:center;font-size:calc(var(--u)*43);line-height:calc(var(--u)*70);color:#10945f}
+.t-add{left:calc(var(--u)*116);top:calc(var(--u)*465);width:calc(var(--u)*928);height:calc(var(--u)*137);border-radius:calc(var(--u)*69);background:#0f8e61;color:#fff;font-size:calc(var(--u)*54);font-weight:700;box-shadow:0 calc(var(--u)*14) calc(var(--u)*34) rgba(15,142,97,.28);line-height:calc(var(--u)*143)}
+nav .fab{color:#2a2a2a;cursor:pointer}
+nav .fab.on{color:#0c9b5b}
+
+#stats{background:#f6f6f6}
+.s-t{position:absolute;white-space:nowrap;line-height:1.25}
+.s-title{left:0;right:0;top:calc(var(--u)*194.5);text-align:center;font-size:calc(var(--u)*71);font-weight:700;color:#0d8a58;line-height:calc(var(--u)*85)}
+.s-card{left:calc(var(--u)*39);top:calc(var(--u)*371);width:calc(var(--u)*1081);height:calc(var(--u)*1270);border-radius:calc(var(--u)*56);background:#fff;box-shadow:0 calc(var(--u)*12) calc(var(--u)*34) rgba(0,0,0,.06)}
+.s-bar{left:calc(var(--u)*72);width:calc(var(--u)*12);height:calc(var(--u)*40);border-radius:calc(var(--u)*6);background:#0f9d5c}
+.s-h{font-size:calc(var(--u)*50);font-weight:500;color:#111;left:calc(var(--u)*105);letter-spacing:calc(var(--u)*2)}
+.s-h2{font-size:calc(var(--u)*48);letter-spacing:0}
+.s-h small{font-size:calc(var(--u)*30.5);font-weight:400;color:#9aa0ab;margin-left:calc(var(--u)*-20);letter-spacing:0}
+.s-tile{width:calc(var(--u)*493);height:calc(var(--u)*216);border-radius:calc(var(--u)*42);background:#f8f9fd;box-shadow:0 calc(var(--u)*6) calc(var(--u)*22) rgba(30,50,90,.05)}
+.s-ic{width:calc(var(--u)*80);height:calc(var(--u)*80);border-radius:calc(var(--u)*20)}
+.s-ic svg{width:calc(var(--u)*80);height:calc(var(--u)*80);display:block}
+.s-lab{font-size:calc(var(--u)*35);color:#a2a8b4;font-weight:400}
+.s-val{font-size:calc(var(--u)*46);font-weight:800;color:#111;text-align:center;width:calc(var(--u)*493)}
+.s-panel{left:calc(var(--u)*72);top:calc(var(--u)*1066);width:calc(var(--u)*1016);height:calc(var(--u)*537);border-radius:calc(var(--u)*44);background:#f8f9fd}
+.s-banner{left:calc(var(--u)*100);top:calc(var(--u)*1094);width:calc(var(--u)*959);height:calc(var(--u)*92);border-radius:calc(var(--u)*24);background:#daede7}
+.s-bt{font-size:calc(var(--u)*38);color:#10935e;font-weight:500}
+.s-wc{width:calc(var(--u)*466);height:calc(var(--u)*165);border-radius:calc(var(--u)*30);background:#fff;box-shadow:0 calc(var(--u)*3) calc(var(--u)*12) rgba(30,50,90,.04)}
+.s-tg{width:calc(var(--u)*34);height:calc(var(--u)*34)}
+.s-wl{font-size:calc(var(--u)*35);color:#a2a8b4}
+.s-wv{font-size:calc(var(--u)*42);font-weight:800;color:#111;text-align:center;width:calc(var(--u)*466)}
+.s-btn{left:calc(var(--u)*147);top:calc(var(--u)*1703);width:calc(var(--u)*865);height:calc(var(--u)*138);border-radius:calc(var(--u)*69);background:#f3c331;box-shadow:0 calc(var(--u)*14) calc(var(--u)*30) rgba(243,195,49,.38);color:#fff;font-size:calc(var(--u)*55);font-weight:800;line-height:calc(var(--u)*146)}
+
+.m-t{position:absolute;white-space:nowrap;line-height:1.25}
+.m-title{left:0;right:0;top:calc(var(--u)*204);text-align:center;font-size:calc(var(--u)*63.5);font-weight:700;color:#0d8a58;line-height:calc(var(--u)*85)}
+.m-c2{left:calc(var(--u)*16);top:calc(var(--u)*800);width:calc(var(--u)*1127);height:calc(var(--u)*721);border-radius:calc(var(--u)*58);background:#fff;box-shadow:0 calc(var(--u)*12) calc(var(--u)*34) rgba(70,100,130,.14)}
+.m-c1{left:calc(var(--u)*16);top:calc(var(--u)*340);width:calc(var(--u)*1127);height:calc(var(--u)*488);border-radius:calc(var(--u)*58);background:#fff;box-shadow:0 calc(var(--u)*26) calc(var(--u)*46) rgba(40,175,130,.13)}
+.m-tile{height:calc(var(--u)*188);width:calc(var(--u)*509);border-radius:calc(var(--u)*40);background:#f0f9f6}
+.m-ib{width:calc(var(--u)*95);height:calc(var(--u)*95);border-radius:calc(var(--u)*30);background:#cdebdc}
+.m-lab{font-size:calc(var(--u)*38);color:#5d6770;font-weight:500;letter-spacing:.calc(var(--u)*8)}
+.m-val{font-size:calc(var(--u)*42);font-weight:800;color:#111}
+.m-g{width:calc(var(--u)*142);height:calc(var(--u)*142);border-radius:calc(var(--u)*38);background:#e4f3ee}
+.m-gl{font-size:calc(var(--u)*36);font-weight:600;color:#161616;letter-spacing:calc(var(--u)*3.4);text-align:center;width:calc(var(--u)*300)}
+.m-ver{font-size:calc(var(--u)*31);color:#3fb98c;letter-spacing:calc(var(--u)*2)}
+.m-out{left:calc(var(--u)*174);top:calc(var(--u)*1566);width:calc(var(--u)*811);height:calc(var(--u)*84);border-radius:calc(var(--u)*42);background:#0a9f5d;color:#fff;font-size:calc(var(--u)*40);font-weight:800;line-height:calc(var(--u)*88)}
+
+.tu-head{left:0;top:0;width:calc(var(--u)*1159);height:calc(var(--u)*240);background:#fff}
+.tu-title{left:0;right:0;text-align:center;font-size:calc(var(--u)*62.5);font-weight:800;color:#0d9a62;line-height:1.25}
+.tu-empty{left:0;right:0;text-align:center;font-size:calc(var(--u)*38.5);color:#9ba1ad;line-height:1.25}
+.tu-title,.tu-empty{pointer-events:none}
+.tu-back{left:calc(var(--u)*20);top:calc(var(--u)*120);width:calc(var(--u)*110);height:calc(var(--u)*110);background:none}
+.tu-foot{left:0;bottom:0;width:calc(var(--u)*1159);height:calc(var(--u)*48);background:#fff;box-shadow:0 calc(var(--u)*-2) calc(var(--u)*8) rgba(0,0,0,.03)}
+.app.nonav nav{display:none}
+.my-go{left:calc(var(--u)*800);top:calc(var(--u)*1205);width:calc(var(--u)*200);height:calc(var(--u)*235);background:none}
+
+.sv-card{display:block;width:calc(var(--u)*1098);height:calc(var(--u)*206);border-radius:calc(var(--u)*42);background:#fff;box-shadow:0 calc(var(--u)*8) calc(var(--u)*26) rgba(90,120,220,.10);text-decoration:none;cursor:pointer}
+.sv-ic{position:absolute;left:calc(var(--u)*33);top:calc(var(--u)*35);width:calc(var(--u)*135);height:calc(var(--u)*135)}
+.sv-t{position:absolute;left:calc(var(--u)*200);white-space:nowrap;line-height:1.25}
+.sv-h{font-size:calc(var(--u)*42);font-weight:600;color:#1f2a44}
+.sv-s{font-size:calc(var(--u)*33);font-weight:400;color:#7b869f}
+.sv-b{position:absolute;left:calc(var(--u)*808);top:calc(var(--u)*61);width:calc(var(--u)*256);height:calc(var(--u)*86);border-radius:calc(var(--u)*14);background:#0f8e61;color:#fff;font-size:calc(var(--u)*35.5);font-weight:500;line-height:calc(var(--u)*94);text-align:center;letter-spacing:.calc(var(--u)*5)}
+
+.pn-lab{font-size:calc(var(--u)*50);font-weight:800;color:#0f9060;letter-spacing:.calc(var(--u)*3)}
+.pn-row{position:absolute;left:calc(var(--u)*150);width:calc(var(--u)*860);height:calc(var(--u)*132);display:flex;gap:calc(var(--u)*18);padding-left:calc(var(--u)*17);box-shadow:0 calc(var(--u)*12) calc(var(--u)*28) calc(var(--u)*-12) rgba(40,150,110,.08);border-radius:calc(var(--u)*30)}
+.pn-row input{width:calc(var(--u)*123);height:calc(var(--u)*132);border:calc(var(--u)*3) solid #bfe3d3;border-radius:calc(var(--u)*32);background:#fff;text-align:center;font-size:calc(var(--u)*60);font-weight:700;color:#0f9060;outline:none;-webkit-text-security:disc;padding:0;font-family:inherit}
+.pn-row input:focus{border-color:#27b27b}
+.pn-btn{height:calc(var(--u)*145);border-radius:calc(var(--u)*73);font-size:calc(var(--u)*52);font-weight:800;line-height:calc(var(--u)*153);text-align:center}
+.pn-cancel{background:#e7edf6;color:#5b6b88}
+.pn-ok{background:#8dd0b8;color:#fff;transition:background .2s}
+.pn-ok.ready{background:#0f9f62}
+.sc-card{left:calc(var(--u)*80);top:calc(var(--u)*278);width:calc(var(--u)*1000);height:calc(var(--u)*518);border-radius:calc(var(--u)*50);background:#fff;border:calc(var(--u)*3) solid #d5f0e4;box-shadow:0 calc(var(--u)*10) calc(var(--u)*30) rgba(60,170,130,.10)}
+.sc-t{position:absolute;white-space:nowrap;line-height:1.25}
+.sc-tg{left:calc(var(--u)*141);top:calc(var(--u)*562);width:calc(var(--u)*878);height:calc(var(--u)*174);border-radius:calc(var(--u)*46);background:#0a9f5d;box-shadow:0 calc(var(--u)*16) calc(var(--u)*28) rgba(10,159,93,.28)}
+.sc-opt{position:absolute;top:calc(var(--u)*575);height:calc(var(--u)*145);border-radius:calc(var(--u)*38);font-size:calc(var(--u)*64);font-weight:800;line-height:calc(var(--u)*152);text-align:center;color:#bfecd5;background:transparent;cursor:pointer;transition:all .2s}
+.sc-opt.on{background:#078a4f;color:#fff}
+.sc-opt.off{background:#2dac75}
+.sc-list{left:calc(var(--u)*80);top:calc(var(--u)*846);width:calc(var(--u)*1000);height:calc(var(--u)*1800);border-radius:calc(var(--u)*50);background:#fff;box-shadow:0 calc(var(--u)*-4) calc(var(--u)*22) rgba(60,170,130,.08)}
+
+.g{position:absolute;white-space:nowrap;line-height:1.25}
+.dp-box{position:absolute;border:calc(var(--u)*4) solid #c0e6d8;border-radius:calc(var(--u)*40);background:#fff}
+.dp-ch{cursor:pointer}
+.dp-rad{position:absolute;left:calc(var(--u)*864);width:calc(var(--u)*52);height:calc(var(--u)*52);border:calc(var(--u)*4) solid #a6dfc9;border-radius:50%;background:#fff}
+.dp-ch.on .dp-rad{border-color:#0aa060}
+.dp-ch.on .dp-rad::after{content:"";position:absolute;left:calc(var(--u)*10);top:calc(var(--u)*10);width:calc(var(--u)*24);height:calc(var(--u)*24);border-radius:50%;background:#0aa060}
+#dpin{position:absolute;left:calc(var(--u)*365);top:calc(var(--u)*830);width:calc(var(--u)*660);height:calc(var(--u)*80);border:0;background:transparent;outline:none;font-family:inherit;font-size:calc(var(--u)*46);color:#222;padding:0}
+#dpin::placeholder{color:#cdd2d9}
+#dpbtn{background:#82ceb0;transition:background .2s}
+#dpbtn.ready{background:#0aa060}
+.tm-sc{position:absolute;left:0;top:calc(var(--u)*240);width:calc(var(--u)*1159);bottom:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
+.tm-sc::-webkit-scrollbar{display:none}
+.tm-in{position:relative;width:calc(var(--u)*1159);height:calc(var(--u)*2540)}
+.tm-tile{position:absolute;width:calc(var(--u)*492);height:calc(var(--u)*170);border-radius:calc(var(--u)*32);background:rgba(255,255,255,.94);border:calc(var(--u)*2) solid #fff}
+.tm-sh{position:absolute;top:calc(var(--u)*1917);width:calc(var(--u)*230);height:calc(var(--u)*263);border-radius:calc(var(--u)*32);background:#f9fafd;border:calc(var(--u)*3) solid #eceff6;cursor:pointer}
+.ph-wrap{left:calc(var(--u)*62);top:calc(var(--u)*268);width:calc(var(--u)*1036);height:calc(var(--u)*118);border-radius:calc(var(--u)*59);background:#d7ebe6;border:calc(var(--u)*3) solid #bddcd2}
+.ph-opt{position:absolute;top:calc(var(--u)*285);height:calc(var(--u)*85);border-radius:calc(var(--u)*43);font-size:calc(var(--u)*46);font-weight:800;line-height:calc(var(--u)*90);text-align:center;cursor:pointer;color:#259a68;transition:all .2s}
+.ph-opt.on{background:linear-gradient(90deg,#12ae68,#0a8f55);color:#fff;box-shadow:0 calc(var(--u)*8) calc(var(--u)*18) rgba(10,143,85,.28)}
+.toast{position:absolute;left:50%;bottom:calc(var(--u)*260);transform:translateX(-50%);background:rgba(20,30,40,.88);color:#fff;font-size:calc(var(--u)*34);padding:calc(var(--u)*16) calc(var(--u)*34);border-radius:calc(var(--u)*40);opacity:0;pointer-events:none;transition:opacity .25s;z-index:50}
+.toast.show{opacity:1}
+.g,.view svg.abs{pointer-events:none}
+#tmcopy{pointer-events:auto!important}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="view" id="home">
+
+  <div class="abs avatar"><svg viewBox="0 0 132 132"><circle cx="66" cy="66" r="66" fill="#e4edfb"/><circle cx="66" cy="52" r="26" fill="#6b9cf3"/><path d="M14 126c4-32 26-44 52-44s48 12 52 44z" fill="#4f86ee"/><path d="M56 56q10 8 20 0" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/></svg></div>
+  <div class="abs name">Aditya70y</div>
+  <div class="abs id">ID:&nbsp; 182835</div>
+  <button class="abs copy" onclick="navigator.clipboard&&navigator.clipboard.writeText('182835')" aria-label="Copy ID"><svg viewBox="0 0 24 24" fill="none" stroke="#0d9f5b" stroke-width="2.2" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 4H6.5A2.5 2.5 0 0 0 4 6.5V16"/></svg></button>
+  <button class="abs bell" aria-label="Notifications"><svg viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5v1.3M6.5 16V11a5.5 5.5 0 0 1 11 0v5l1.8 2H4.7z"/><path d="M10 20.3a2 2 0 0 0 4 0"/></svg></button>
+
+  <section class="abs balance">
+    <i class="circ" style="left:calc(var(--u)*804);top:calc(var(--u)*-366);width:calc(var(--u)*510);height:calc(var(--u)*510);background:#f2c230"></i>
+    <i class="circ" style="left:calc(var(--u)*894);top:calc(var(--u)*64);width:calc(var(--u)*400);height:calc(var(--u)*400);background:#4488f0"></i>
+    <i class="circ" style="left:calc(var(--u)*-206);top:calc(var(--u)*344);width:calc(var(--u)*390);height:calc(var(--u)*390);background:#1fb26b"></i>
+    <div class="abs b-lab">Available Balance</div>
+    <div class="abs b-rs">₹</div>
+    <div class="abs b-amt">88</div>
+    <button class="abs detail">Detail</button>
+  </section>
+
+  <section class="abs strip">
+    <i class="circ" style="left:calc(var(--u)*-131);top:calc(var(--u)*-130);width:calc(var(--u)*300);height:calc(var(--u)*300);background:#3a82d8"></i>
+    <i class="circ" style="left:calc(var(--u)*899);top:calc(var(--u)*80);width:calc(var(--u)*380);height:calc(var(--u)*380);background:#dcbf2e"></i>
+    <svg class="ar" style="left:calc(var(--u)*147);top:calc(var(--u)*40)" viewBox="0 0 24 28" fill="none" stroke="#2fc07d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 26V4M4 12l8-8 8 8"/></svg>
+    <div class="l" style="left:calc(var(--u)*222);top:calc(var(--u)*40)">Deposit</div>
+    <div class="v" style="left:calc(var(--u)*232);top:calc(var(--u)*134)">₹ 0</div>
+    <div class="dv"></div>
+    <svg class="ar" style="left:calc(var(--u)*633);top:calc(var(--u)*40)" viewBox="0 0 24 28" fill="none" stroke="#ff3b30" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v22M4 16l8 8 8-8"/></svg>
+    <div class="l" style="left:calc(var(--u)*714);top:calc(var(--u)*40);font-size:calc(var(--u)*53.5)">Withdrawal</div>
+    <div class="v" style="left:calc(var(--u)*771);top:calc(var(--u)*134)">₹ 0</div>
+  </section>
+
+  <span class="abs badge">110INR</span>
+  <button class="abs act" data-go="dep" style="left:calc(var(--u)*50)"><div class="box"><svg viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width=".85" stroke-linejoin="round" stroke-linecap="round"><path d="M3.5 3h17v4.2h-2.7V21H6.2V7.2H3.5zM8 6.2h8M9 3v3.2M15 3v3.2"/><path d="M9.4 10.2L12 13.8l2.6-3.6M12 13.8v5M9.6 15.4h4.8M9.6 17.2h4.8"/></svg></div><span class="t">USDT</span></button>
+  <button class="abs act" style="left:calc(var(--u)*343)"><div class="box"><svg viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width=".85" stroke-linecap="round"><circle cx="4.8" cy="5.5" r="1.7"/><circle cx="4.8" cy="12" r="1.7"/><circle cx="4.8" cy="18.5" r="1.7"/><path d="M10.5 5.5h10.5M10.5 12h10.5M10.5 18.5h10.5"/></svg></div><span class="t">Task</span></button>
+  <button class="abs act" data-go="team" style="left:calc(var(--u)*636)"><div class="box"><svg viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width=".85" stroke-linecap="round"><circle cx="12" cy="6.2" r="4"/><path d="M3.5 21c0-5.5 3-8.5 8.5-8.5s8.5 3 8.5 8.5M12 15.8v5.2M9.4 18.4h5.2"/></svg></div><span class="t">Team</span></button>
+  <button class="abs act" data-go="ph" style="left:calc(var(--u)*930)"><div class="box"><svg viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width=".85" stroke-linejoin="round" stroke-linecap="round"><rect x="4.5" y="4" width="15" height="17.5" rx="2"/><path d="M9.2 2.5h5.6v3H9.2zM13 9.5L10 14.5h4l-3 5"/></svg></div><span class="t">Order</span></button>
+
+  <section class="abs new">
+    <i class="circ" style="left:calc(var(--u)*816);top:calc(var(--u)*60);width:calc(var(--u)*420);height:calc(var(--u)*420);background:rgba(255,255,255,.2)"></i><div class="cap">NEWCOMER REWARDS</div>
+    <h2>Not started</h2>
+    <p>You need to complete at least one order to start.</p>
+    <div class="pill">Multi-Day Task</div>
+  </section>
+
+  <section class="abs tx">
+    <h3>Transactions</h3>
+    <a href="#">See All</a>
+    <p>No transactions yet</p>
+  </section>
+
+  <svg class="abs robot" viewBox="0 0 150 120"><path d="M70 14l8-12 2 10 8-2-8 12-2-9z" fill="#3ccf5a"/><ellipse cx="75" cy="68" rx="62" ry="42" fill="#35b24a"/><rect x="6" y="52" width="14" height="34" rx="7" fill="#2a9a3c"/><rect x="130" y="52" width="14" height="34" rx="7" fill="#2a9a3c"/><ellipse cx="75" cy="68" rx="46" ry="30" fill="#ecfbe9"/><ellipse cx="75" cy="68" rx="40" ry="24" fill="#22402a"/><circle cx="58" cy="68" r="11" fill="#fff"/><circle cx="92" cy="68" r="11" fill="#fff"/></svg>
+
+  </div>
+<div class="view" id="tool"><div class="abs t-title">Tool</div><div class="abs t-sub">No wallets yet</div><button class="abs t-add">Add</button><svg class="abs robot" viewBox="0 0 150 120"><path d="M70 14l8-12 2 10 8-2-8 12-2-9z" fill="#3ccf5a"/><ellipse cx="75" cy="68" rx="62" ry="42" fill="#35b24a"/><rect x="6" y="52" width="14" height="34" rx="7" fill="#2a9a3c"/><rect x="130" y="52" width="14" height="34" rx="7" fill="#2a9a3c"/><ellipse cx="75" cy="68" rx="46" ry="30" fill="#ecfbe9"/><ellipse cx="75" cy="68" rx="40" ry="24" fill="#22402a"/><circle cx="58" cy="68" r="11" fill="#fff"/><circle cx="92" cy="68" r="11" fill="#fff"/></svg></div>
+<div class="view" id="stats"><div class="abs s-title">Statistics</div><div class="abs s-card"></div><div class="abs s-bar" style="top:calc(var(--u)*417)"></div><div class="abs s-bar" style="top:calc(var(--u)*984)"></div><div class="s-t s-h" style="top:calc(var(--u)*411.5)">Statistics<small>(06/12/2026)</small></div><div class="s-t s-h s-h2" style="top:calc(var(--u)*981.4)">Payment</div><div class="abs s-tile" style="left:calc(var(--u)*72);top:calc(var(--u)*499)"></div><div class="abs s-ic" style="left:calc(var(--u)*99);top:calc(var(--u)*526)"><svg viewBox="0 0 80 80"><rect width="80" height="80" rx="20" fill="#5b7de9"/><rect x="21" y="25" width="38" height="30" rx="9" fill="#fff"/><rect x="21" y="33" width="38" height="6" fill="#5b7de9" opacity=".75"/><rect x="29" y="45" width="10" height="4" rx="2" fill="#5b7de9" opacity=".75"/></svg></div><div class="s-t s-lab" style="left:calc(var(--u)*197);top:calc(var(--u)*544.1)">Balance</div><div class="s-t s-val" style="left:calc(var(--u)*72);top:calc(var(--u)*635.4)">₹ 17.00</div><div class="abs s-tile" style="left:calc(var(--u)*594);top:calc(var(--u)*499)"></div><div class="abs s-ic" style="left:calc(var(--u)*621);top:calc(var(--u)*525)"><svg viewBox="0 0 80 80"><rect width="80" height="80" rx="20" fill="#f4b81a"/><path d="M38 24c-8-3-13 3-7 8 6 4 12 5 8 12-3 5-10 3-12-1" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M45 38l11 11M56 40v9h-9" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="s-t s-lab" style="left:calc(var(--u)*719);top:calc(var(--u)*544.1)">Sell</div><div class="s-t s-val" style="left:calc(var(--u)*594);top:calc(var(--u)*635.4)">₹ 0.00</div><div class="abs s-tile" style="left:calc(var(--u)*72);top:calc(var(--u)*735)"></div><div class="abs s-ic" style="left:calc(var(--u)*98);top:calc(var(--u)*761)"><svg viewBox="0 0 80 80"><rect width="80" height="80" rx="20" fill="#05b085"/><circle cx="40" cy="40" r="17" fill="none" stroke="#fff" stroke-width="3.6"/><path d="M44.5 33.5c-1.5-2-8-2.4-8 1.5 0 3.6 8 2.4 8 6.2 0 3.7-7 3.5-9 1M40 29.5v3M40 46.5v3" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg></div><div class="s-t s-lab" style="left:calc(var(--u)*196);top:calc(var(--u)*780.1)">Deposit</div><div class="s-t s-val" style="left:calc(var(--u)*72);top:calc(var(--u)*871.4)">₹ 0.00</div><div class="abs s-tile" style="left:calc(var(--u)*594);top:calc(var(--u)*735)"></div><div class="abs s-ic" style="left:calc(var(--u)*621);top:calc(var(--u)*761)"><svg viewBox="0 0 80 80"><rect width="80" height="80" rx="20" fill="#f4515f"/><path d="M22 36a19 19 0 0 1 33-11M58 44a19 19 0 0 1-33 11" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round"/><path d="M57 16v10H47M23 64V54h10" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M44 34.5c-1.5-2-8-2.2-8 1.4 0 3.4 8 2.4 8 6 0 3.6-7 3.4-9 1M40 30.5v3M40 46v3" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round"/></svg></div><div class="s-t s-lab" style="left:calc(var(--u)*719);top:calc(var(--u)*780.1)">Commission</div><div class="s-t s-val" style="left:calc(var(--u)*594);top:calc(var(--u)*871.4)">₹ 0.00</div><div class="abs s-panel"></div><div class="abs s-banner"></div><div class="s-t s-bt" style="left:calc(var(--u)*122);top:calc(var(--u)*1118.1)">Real Time Exchange Rates(INR/USDT)</div><div class="s-t s-bt" style="right:calc(var(--u)*122);top:calc(var(--u)*1118.1);letter-spacing:calc(var(--u)*5)">111</div><div class="abs s-wc" style="left:calc(var(--u)*100);top:calc(var(--u)*1210)"></div><svg class="abs s-tg" style="left:calc(var(--u)*121);top:calc(var(--u)*1240)" viewBox="0 0 34 34" fill="none" stroke="#f1c23c" stroke-width="3.2" stroke-linecap="round"><path d="M17 3.5a13.5 13.5 0 1 0 13.5 13.5" stroke-width="3.6"/><path d="M17 9.5a7.5 7.5 0 1 0 7.5 7.5" stroke-width="3.6"/><circle cx="17" cy="17" r="2.4" fill="#f1c23c" stroke="none"/><path d="M24 4.5l5 5" stroke-width="3"/></svg><div class="s-t s-wl" style="left:calc(var(--u)*173);top:calc(var(--u)*1236.1)">In Process Amount</div><div class="s-t s-wv" style="left:calc(var(--u)*100);top:calc(var(--u)*1304.3)">₹ 0.00</div><div class="abs s-wc" style="left:calc(var(--u)*594);top:calc(var(--u)*1210)"></div><svg class="abs s-tg" style="left:calc(var(--u)*615);top:calc(var(--u)*1240)" viewBox="0 0 34 34" fill="none" stroke="#f1c23c" stroke-width="3.2" stroke-linecap="round"><path d="M17 3.5a13.5 13.5 0 1 0 13.5 13.5" stroke-width="3.6"/><path d="M17 9.5a7.5 7.5 0 1 0 7.5 7.5" stroke-width="3.6"/><circle cx="17" cy="17" r="2.4" fill="#f1c23c" stroke="none"/><path d="M24 4.5l5 5" stroke-width="3"/></svg><div class="s-t s-wl" style="left:calc(var(--u)*667);top:calc(var(--u)*1236.1)">In Process Orders</div><div class="s-t s-wv" style="left:calc(var(--u)*594);top:calc(var(--u)*1304.3)">0</div><div class="abs s-wc" style="left:calc(var(--u)*100);top:calc(var(--u)*1394)"></div><svg class="abs s-tg" style="left:calc(var(--u)*121);top:calc(var(--u)*1424)" viewBox="0 0 34 34" fill="none" stroke="#f1c23c" stroke-width="3.2" stroke-linecap="round"><path d="M17 3.5a13.5 13.5 0 1 0 13.5 13.5" stroke-width="3.6"/><path d="M17 9.5a7.5 7.5 0 1 0 7.5 7.5" stroke-width="3.6"/><circle cx="17" cy="17" r="2.4" fill="#f1c23c" stroke="none"/><path d="M24 4.5l5 5" stroke-width="3"/></svg><div class="s-t s-wl" style="left:calc(var(--u)*173);top:calc(var(--u)*1419.1)">Commission Rate</div><div class="s-t s-wv" style="left:calc(var(--u)*100);top:calc(var(--u)*1487.3)">4.00 %</div><div class="abs s-wc" style="left:calc(var(--u)*594);top:calc(var(--u)*1394)"></div><svg class="abs s-tg" style="left:calc(var(--u)*615);top:calc(var(--u)*1424)" viewBox="0 0 34 34" fill="none" stroke="#f1c23c" stroke-width="3.2" stroke-linecap="round"><path d="M17 3.5a13.5 13.5 0 1 0 13.5 13.5" stroke-width="3.6"/><path d="M17 9.5a7.5 7.5 0 1 0 7.5 7.5" stroke-width="3.6"/><circle cx="17" cy="17" r="2.4" fill="#f1c23c" stroke="none"/><path d="M24 4.5l5 5" stroke-width="3"/></svg><div class="s-t s-wl" style="left:calc(var(--u)*667);top:calc(var(--u)*1419.1)">Estimated Income</div><div class="s-t s-wv" style="left:calc(var(--u)*594);top:calc(var(--u)*1487.3)">₹ 0.00</div><button class="abs s-btn">Closed Selling</button><svg class="abs robot" viewBox="0 0 150 120"><path d="M70 14l8-12 2 10 8-2-8 12-2-9z" fill="#3ccf5a"/><ellipse cx="75" cy="68" rx="62" ry="42" fill="#35b24a"/><rect x="6" y="52" width="14" height="34" rx="7" fill="#2a9a3c"/><rect x="130" y="52" width="14" height="34" rx="7" fill="#2a9a3c"/><ellipse cx="75" cy="68" rx="46" ry="30" fill="#ecfbe9"/><ellipse cx="75" cy="68" rx="40" ry="24" fill="#22402a"/><circle cx="58" cy="68" r="11" fill="#fff"/><circle cx="92" cy="68" r="11" fill="#fff"/></svg></div>
+<div class="view" id="my"><div class="abs m-title">My Asset</div><div class="abs m-c2"></div><div class="abs m-c1"></div><div class="abs m-tile" style="left:calc(var(--u)*53);top:calc(var(--u)*379);height:calc(var(--u)*188)"></div><div class="abs m-ib" style="left:calc(var(--u)*83);top:calc(var(--u)*425)"></div><svg class="abs" style="left:calc(var(--u)*107);top:calc(var(--u)*449);width:calc(var(--u)*48);height:calc(var(--u)*46)" viewBox="0 0 48 46" fill="none" stroke="#4a6fe3" stroke-width="4.5" stroke-linejoin="round"><rect x="2" y="3" width="44" height="40" rx="4"/><path d="M2 15h44M2 25h44" /><rect x="2" y="3" width="44" height="12" fill="#4a6fe3"/></svg><div class="m-t m-lab" style="left:calc(var(--u)*202);top:calc(var(--u)*415.1)">Deposit</div><div class="m-t m-val" style="left:calc(var(--u)*202);top:calc(var(--u)*480.3)">₹ 0</div><div class="abs m-tile" style="left:calc(var(--u)*598);top:calc(var(--u)*379);height:calc(var(--u)*188)"></div><div class="abs m-ib" style="left:calc(var(--u)*628);top:calc(var(--u)*425)"></div><svg class="abs" style="left:calc(var(--u)*649);top:calc(var(--u)*449);width:calc(var(--u)*50);height:calc(var(--u)*46)" viewBox="0 0 50 46" fill="none" stroke="#5b4fe3" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"><rect x="3" y="4" width="44" height="38" rx="3"/><path d="M3 12h4M43 12h4M3 34h4M43 34h4"/><path d="M29 17.5c-1.5-2-7-2.2-7 1.4 0 3.4 7 2.4 7 5.8 0 3.4-6.5 3.4-8 1M25 14v3M25 29v3" stroke-width="3.4"/></svg><div class="m-t m-lab" style="left:calc(var(--u)*747);top:calc(var(--u)*416.1)">Withdraw</div><div class="m-t m-val" style="left:calc(var(--u)*747);top:calc(var(--u)*480.3)">₹ 0</div><div class="abs m-tile" style="left:calc(var(--u)*53);top:calc(var(--u)*602);height:calc(var(--u)*185)"></div><div class="abs m-ib" style="left:calc(var(--u)*83);top:calc(var(--u)*647)"></div><svg class="abs" style="left:calc(var(--u)*98);top:calc(var(--u)*663);width:calc(var(--u)*64);height:calc(var(--u)*64)" viewBox="0 0 54 54" fill="none" stroke="#f1a81c" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 24A21 21 0 0 1 44 14M48 30A21 21 0 0 1 10 40"/><path d="M46 3v12H34M8 51V39h12"/><path d="M33 22c-2-2.8-10-3-10 1.8 0 4.4 10 3 10 7.6 0 4.6-9 4.2-11 1.2M27.5 17v3M27.5 33v3" stroke-width="3.6"/></svg><div class="m-t m-lab" style="left:calc(var(--u)*202);top:calc(var(--u)*637.1)">Commission</div><div class="m-t m-val" style="left:calc(var(--u)*202);top:calc(var(--u)*702.3)">₹ 0</div><div class="abs m-g" style="left:calc(var(--u)*187);top:calc(var(--u)*941)"></div><svg class="abs" style="left:calc(var(--u)*213);top:calc(var(--u)*973);width:calc(var(--u)*91);height:calc(var(--u)*84)" viewBox="-2 -2 91 84" fill="none" stroke="#2b2b2b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3H76M5 12H83"/><rect x="2" y="18" width="83" height="61" rx="2"/><path d="M33 33l11 14 11-14M44 47v22M33 54h22M33 62h22"/></svg><div class="m-t m-gl" style="left:calc(var(--u)*108);top:calc(var(--u)*1114.1)">Wallet</div><div class="abs m-g" style="left:calc(var(--u)*508);top:calc(var(--u)*941)"></div><svg class="abs" style="left:calc(var(--u)*534);top:calc(var(--u)*968);width:calc(var(--u)*91);height:calc(var(--u)*88)" viewBox="-2 -2 91 88" fill="none" stroke="#2b2b2b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="27" cy="11" rx="25" ry="9"/><path d="M2 11v36a25 9 0 0 0 50 0V11M2 25a25 9 0 0 0 50 0M2 36a25 9 0 0 0 50 0"/><path d="M36 48v24a25 9 0 0 0 50 0V48" fill="#e4f3ee"/><ellipse cx="61" cy="48" rx="25" ry="9" fill="#e4f3ee"/><path d="M36 60a25 9 0 0 0 50 0"/></svg><div class="m-t m-gl" style="left:calc(var(--u)*429);top:calc(var(--u)*1114.1)">Integral</div><div class="abs m-g" style="left:calc(var(--u)*830);top:calc(var(--u)*941)"></div><svg class="abs" style="left:calc(var(--u)*855);top:calc(var(--u)*966);width:calc(var(--u)*91);height:calc(var(--u)*92)" viewBox="-2 -2 91 92" fill="none" stroke="#2b2b2b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M17 40V32a27 27 0 0 1 54 0v8"/><rect x="2" y="36" width="15" height="26" rx="7.5"/><rect x="71" y="36" width="15" height="26" rx="7.5"/><path d="M79 62c0 14-10 24-28 24"/></svg><div class="m-t m-gl" style="left:calc(var(--u)*751);top:calc(var(--u)*1114.1)">Service</div><div class="abs m-g" style="left:calc(var(--u)*187);top:calc(var(--u)*1213)"></div><svg class="abs" style="left:calc(var(--u)*213);top:calc(var(--u)*1238);width:calc(var(--u)*90);height:calc(var(--u)*93)" viewBox="-2 -2 90 93" fill="none" stroke="#2b2b2b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M43 2C20 2 2 19 2 42c0 12 5 22 12 30L8 86l17-7c6 2 12 3 18 3 23 0 41-17 41-40S66 2 43 2Z"/><path d="M26 30h34M26 43h34M26 56h20"/></svg><div class="m-t m-gl" style="left:calc(var(--u)*108);top:calc(var(--u)*1386.1)">Message</div><div class="abs m-g" style="left:calc(var(--u)*508);top:calc(var(--u)*1213)"></div><svg class="abs" style="left:calc(var(--u)*538);top:calc(var(--u)*1238);width:calc(var(--u)*82);height:calc(var(--u)*93)" viewBox="-2 -2 82 93" fill="none" stroke="#2b2b2b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M39 2 74 14v30c0 20-14 34-35 43C18 78 4 64 4 44V14Z"/><path d="M22 44l12 12 22-24"/></svg><div class="m-t m-gl" style="left:calc(var(--u)*429);top:calc(var(--u)*1386.1)">Pin</div><div class="abs m-g" style="left:calc(var(--u)*830);top:calc(var(--u)*1213)"></div><svg class="abs" style="left:calc(var(--u)*852);top:calc(var(--u)*1246);width:calc(var(--u)*96);height:calc(var(--u)*90)" viewBox="-2 -2 96 90" fill="none" stroke="#555" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M46 14C36 5 18 4 3 8v68c15-4 33-3 43 6 10-9 28-10 43-6V8C74 4 56 5 46 14ZM46 14v68"/></svg><div class="m-t m-gl" style="left:calc(var(--u)*751);top:calc(var(--u)*1386.1)">Tutorial</div><div class="m-t m-ver" style="right:calc(var(--u)*51);top:calc(var(--u)*1456.0)">v1.0.6</div><button class="abs my-go" style="left:calc(var(--u)*157);top:calc(var(--u)*933)" data-go="tool" aria-label="Wallet"></button><button class="abs my-go" style="left:calc(var(--u)*479);top:calc(var(--u)*933)" data-go="int" aria-label="Integral"></button><button class="abs my-go" style="left:calc(var(--u)*479);top:calc(var(--u)*1205)" data-go="pin" aria-label="Pin"></button><button class="abs my-go" data-go="tut" aria-label="Tutorial"></button><button class="abs my-go" style="left:calc(var(--u)*800);top:calc(var(--u)*933)" data-go="svc" aria-label="Service"></button><button class="abs my-go" style="left:calc(var(--u)*157);top:calc(var(--u)*1205)" data-go="msg" aria-label="Message"></button><button class="abs m-out">Logout</button></div>
+<div class="view" id="tut" style="background:#f7f8fd"><div class="abs tu-head"></div><button class="abs tu-back" data-go="my" aria-label="Back"><svg style="position:absolute;left:calc(var(--u)*21);top:calc(var(--u)*26);width:calc(var(--u)*68);height:calc(var(--u)*52)" viewBox="0 0 68 52" fill="none" stroke="#0d9162" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M64 26H5M25 7 4 26l21 19"/></svg></button><div class="abs tu-title" style="top:calc(var(--u)*135.4)">Tutorial</div><div class="abs tu-empty" style="top:calc(var(--u)*491.7)">No tutorial available</div><div class="abs tu-foot"></div></div>
+<div class="view" id="svc" style="background:#f7f8fd"><div class="abs tu-head"></div><button class="abs tu-back" data-go="my" aria-label="Back"><svg style="position:absolute;left:calc(var(--u)*21);top:calc(var(--u)*26);width:calc(var(--u)*68);height:calc(var(--u)*52)" viewBox="0 0 68 52" fill="none" stroke="#0d9162" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M64 26H5M25 7 4 26l21 19"/></svg></button><div class="abs tu-title" style="top:calc(var(--u)*143.7);font-size:calc(var(--u)*57)">Service</div><a class="abs sv-card" style="left:calc(var(--u)*31);top:calc(var(--u)*301)" href="https://t.me/Aditya70iou" target="_blank" rel="noopener noreferrer"><svg class="sv-ic" viewBox="0 0 135 135"><circle cx="67.5" cy="67.5" r="67.5" fill="#039be6"/><path d="M30 66 106 36 93 100 69 82 55 96 53 76Z" fill="#fff"/><path d="M53 76 93 46 66 80 55 96Z" fill="#c9e9f8"/></svg><div class="sv-t sv-h" style="top:calc(var(--u)*54.3)">Support</div><div class="sv-t sv-s" style="top:calc(var(--u)*117.0)">24 hours support</div><span class="sv-b">Contact</span></a><a class="abs sv-card" style="left:calc(var(--u)*31);top:calc(var(--u)*530)" href="https://t.me/Aditya70iou" target="_blank" rel="noopener noreferrer"><svg class="sv-ic" viewBox="0 0 135 135"><circle cx="67.5" cy="67.5" r="67.5" fill="#039be6"/><path d="M30 66 106 36 93 100 69 82 55 96 53 76Z" fill="#fff"/><path d="M53 76 93 46 66 80 55 96Z" fill="#c9e9f8"/></svg><div class="sv-t sv-h" style="top:calc(var(--u)*54.3)">Telegram</div><div class="sv-t sv-s" style="top:calc(var(--u)*117.0)">telegram channel</div><span class="sv-b">Contact</span></a><div class="abs tu-foot"></div></div>
+<div class="view" id="msg" style="background:#f7f8fd"><div class="abs tu-head"></div><button class="abs tu-back" data-go="my" aria-label="Back"><svg style="position:absolute;left:calc(var(--u)*21);top:calc(var(--u)*26);width:calc(var(--u)*68);height:calc(var(--u)*52)" viewBox="0 0 68 52" fill="none" stroke="#0d9162" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M64 26H5M25 7 4 26l21 19"/></svg></button><div class="abs tu-title" style="top:calc(var(--u)*135.4)">Message</div><div class="abs tu-empty" style="top:calc(var(--u)*491.7)">No messages</div><div class="abs tu-foot"></div></div>
+<div class="view" id="pin" style="background:linear-gradient(#f5f6fb,#eff6f3)"><div class="abs tu-head"></div><button class="abs tu-back" data-go="my" aria-label="Back"><svg style="position:absolute;left:calc(var(--u)*21);top:calc(var(--u)*26);width:calc(var(--u)*68);height:calc(var(--u)*52)" viewBox="0 0 68 52" fill="none" stroke="#0d9162" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M64 26H5M25 7 4 26l21 19"/></svg></button><div class="abs tu-title" style="top:calc(var(--u)*135.4);font-size:calc(var(--u)*62.5)">Pin Code</div><svg class="abs" style="left:calc(var(--u)*448);top:calc(var(--u)*324);width:calc(var(--u)*264);height:calc(var(--u)*257)" viewBox="-3 -3 264 257" fill="none" stroke="#378d66" stroke-width="5" stroke-linejoin="round"><path d="M101.1 4.7 A124 124 0 0 0 38.3 40.9 A30 30 0 0 1 10.4 89.2 A124 124 0 0 0 10.4 161.8 A30 30 0 0 1 38.3 210.1 A124 124 0 0 0 101.1 246.3 A30 30 0 0 1 156.9 246.3 A124 124 0 0 0 219.7 210.1 A30 30 0 0 1 247.6 161.8 A124 124 0 0 0 247.6 89.2 A30 30 0 0 1 219.7 40.9 A124 124 0 0 0 156.9 4.7 A30 30 0 0 1 101.1 4.7 Z"/><circle cx="129" cy="125.5" r="45"/></svg><div class="abs" style="top:calc(var(--u)*672.5);font-size:calc(var(--u)*67.5);left:0;right:0;text-align:center;font-weight:800;color:#0f9060;white-space:nowrap;line-height:1.25">Enter Your Pin</div><div class="abs pn-lab" style="top:calc(var(--u)*834.4);font-size:calc(var(--u)*46);left:calc(var(--u)*108);white-space:nowrap;line-height:1.25">Old Pin (If You Set)</div><div class="abs pn-lab" style="top:calc(var(--u)*1143.4);font-size:calc(var(--u)*46);left:calc(var(--u)*108);white-space:nowrap;line-height:1.25">New Pin</div><div class="abs pn-lab" style="top:calc(var(--u)*1451.4);font-size:calc(var(--u)*46);left:calc(var(--u)*108);white-space:nowrap;line-height:1.25">Confirm New Pin</div><div class="pn-row" style="top:calc(var(--u)*929)"><input type="tel" inputmode="numeric" maxlength="1" data-r="0" aria-label="digit"><input type="tel" inputmode="numeric" maxlength="1" data-r="0" aria-label="digit"><input type="tel" inputmode="numeric" maxlength="1" data-r="0" aria-label="digit"><input type="tel" inputmode="numeric" maxlength="1" data-r="0" aria-label="digit"><input type="tel" inputmode="numeric" maxlength="1" data-r="0" aria-label="digit"><input type="tel" inputmode="numeric" maxlength="1" data-r="0" aria-label="digit"></div><div class="pn-row" style="top:calc(var(--u)*1238)"><input type="tel" inputmode="numeric" maxlength="1" data-r="1" aria-label="digit"><input type="tel" inputmode="numeric" maxlength="1" data-r="1" aria-label="digit"><input type="tel" inputmode="numeric" maxlength="1" data-r="1" aria-label="digit"><input type="tel" inputmode="numeric" maxlength="1" data-r="1" aria-label="digit"><input type="tel" inputmode="numeric" maxlength="1" data-r="1" aria-label="digit"><input type="tel" inputmode="numeric" maxlength="1" data-r="1" aria-label="digit"></div><div class="pn-row" style="top:calc(var(--u)*1546)"><input type="tel" inputmode="numeric" maxlength="1" data-r="2" aria-label="digit"><input type="tel" inputmode="numeric" maxlength="1" data-r="2" aria-label="digit"><input type="tel" inputmode="numeric" maxlength="1" data-r="2" aria-label="digit"><input type="tel" inputmode="numeric" maxlength="1" data-r="2" aria-label="digit"><input type="tel" inputmode="numeric" maxlength="1" data-r="2" aria-label="digit"><input type="tel" inputmode="numeric" maxlength="1" data-r="2" aria-label="digit"></div><button class="abs pn-btn pn-cancel" data-go="my" style="left:calc(var(--u)*108);top:calc(var(--u)*1786);width:calc(var(--u)*450)">Cancel</button><button class="abs pn-btn pn-ok" id="pnok" style="left:calc(var(--u)*602);top:calc(var(--u)*1786);width:calc(var(--u)*449)">Confirm</button><div class="abs tu-foot"></div></div>
+<div class="view" id="int" style="background:#f5f6fb"><div class="abs tu-head"></div><button class="abs tu-back" data-go="my" aria-label="Back"><svg style="position:absolute;left:calc(var(--u)*21);top:calc(var(--u)*26);width:calc(var(--u)*68);height:calc(var(--u)*52)" viewBox="0 0 68 52" fill="none" stroke="#0d9162" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M64 26H5M25 7 4 26l21 19"/></svg></button><div class="abs tu-title" style="top:calc(var(--u)*135.4);font-size:calc(var(--u)*62.5)">Score</div><div class="abs sc-card"></div><div class="sc-t" style="top:calc(var(--u)*316.6);font-size:calc(var(--u)*54);left:calc(var(--u)*141);font-weight:400;color:#1c1c1c">You have Score</div><div class="sc-t" style="top:calc(var(--u)*316.6);font-size:calc(var(--u)*54);font-weight:500;color:#13a566;right:calc(var(--u)*143)">Change</div><div class="sc-t" style="top:calc(var(--u)*407.9);font-size:calc(var(--u)*100);left:calc(var(--u)*144);font-weight:800;color:#0fa05f;letter-spacing:calc(var(--u)*1)">17.00</div><i class="abs" style="left:calc(var(--u)*829);top:calc(var(--u)*411);width:calc(var(--u)*102);height:calc(var(--u)*102);border-radius:50%;background:#efe2c2"></i><i class="abs" style="left:calc(var(--u)*917);top:calc(var(--u)*411);width:calc(var(--u)*102);height:calc(var(--u)*102);border-radius:50%;background:#c5a674"></i><svg class="abs" style="left:calc(var(--u)*852);top:calc(var(--u)*432);width:calc(var(--u)*60);height:calc(var(--u)*62)" viewBox="0 0 60 62"><path d="M22 6c4 3 12 3 16 0l-3 10h-10z" fill="#c79c52"/><path d="M26 15h8c14 10 20 24 14 36-3 6-9 8-18 8s-15-2-18-8c-6-12 0-26 14-36z" fill="#c79c52"/><text x="30" y="46" font-size="24" font-weight="800" text-anchor="middle" fill="#fff" font-family="Arial,sans-serif">¥</text></svg><svg class="abs" style="left:calc(var(--u)*937);top:calc(var(--u)*432);width:calc(var(--u)*60);height:calc(var(--u)*62)" viewBox="0 0 60 62"><path d="M22 6c4 3 12 3 16 0l-3 10h-10z" fill="#33291f"/><path d="M26 15h8c14 10 20 24 14 36-3 6-9 8-18 8s-15-2-18-8c-6-12 0-26 14-36z" fill="#33291f"/><text x="30" y="46" font-size="24" font-weight="800" text-anchor="middle" fill="#fff" font-family="Arial,sans-serif">¥</text></svg><div class="abs sc-tg"></div><div class="sc-opt on" id="scin" style="left:calc(var(--u)*182);width:calc(var(--u)*245)">Into</div><div class="sc-opt" id="scout" style="left:calc(var(--u)*621);width:calc(var(--u)*357)">Roll out</div><div class="abs sc-list"></div><div class="sc-t" style="top:calc(var(--u)*971.2);font-size:calc(var(--u)*40);left:0;right:0;text-align:center;color:#9aa3ad">No more data</div><div class="abs tu-foot"></div></div>
+<div class="view" id="dep" style="background:#f6f7fb"><div class="abs tu-head"></div><button class="abs tu-back" data-go="home" aria-label="Back"><svg style="position:absolute;left:calc(var(--u)*21);top:calc(var(--u)*26);width:calc(var(--u)*68);height:calc(var(--u)*52)" viewBox="0 0 68 52" fill="none" stroke="#0d9162" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M64 26H5M25 7 4 26l21 19"/></svg></button><div class="abs tu-title" style="top:calc(var(--u)*135.4);font-size:calc(var(--u)*62.5)">Deposit</div><div class="abs" style="left:calc(var(--u)*36);top:calc(var(--u)*300);width:calc(var(--u)*1087);height:calc(var(--u)*420);border-radius:calc(var(--u)*50);background:#eaf8f2;"></div><div class="g" style="top:calc(var(--u)*357.4);font-size:calc(var(--u)*46);font-weight:800;color:#18a066;left:calc(var(--u)*114);">1.</div><div class="g" style="top:calc(var(--u)*359.3);font-size:calc(var(--u)*44);font-weight:400;color:#202020;left:calc(var(--u)*170);">Please enter the amount of USDT you would</div><div class="g" style="top:calc(var(--u)*413.3);font-size:calc(var(--u)*44);font-weight:400;color:#202020;left:calc(var(--u)*114);">like to use to recharge your integrals.</div><div class="g" style="top:calc(var(--u)*465.4);font-size:calc(var(--u)*46);font-weight:800;color:#18a066;left:calc(var(--u)*114);">2.</div><div class="g" style="top:calc(var(--u)*467.3);font-size:calc(var(--u)*44);font-weight:400;color:#202020;left:calc(var(--u)*170);">Then click the 'Deposit' button at the bottom.</div><div class="g" style="top:calc(var(--u)*519.4);font-size:calc(var(--u)*46);font-weight:800;color:#18a066;left:calc(var(--u)*114);">3.</div><div class="g" style="top:calc(var(--u)*521.3);font-size:calc(var(--u)*44);font-weight:400;color:#202020;left:calc(var(--u)*170);">Follow the payment instructions on the order</div><div class="g" style="top:calc(var(--u)*575.3);font-size:calc(var(--u)*44);font-weight:400;color:#202020;left:calc(var(--u)*114);">page to complete the payment.</div><div class="abs" style="left:calc(var(--u)*36);top:calc(var(--u)*676);width:calc(var(--u)*1087);height:calc(var(--u)*992);border-radius:calc(var(--u)*56);background:#fff;"></div><div class="dp-box" style="left:calc(var(--u)*103);top:calc(var(--u)*743);width:calc(var(--u)*946);height:calc(var(--u)*184)"></div><div class="g" style="top:calc(var(--u)*762.2);font-size:calc(var(--u)*40);font-weight:700;color:#4b4b4b;left:calc(var(--u)*142);">Calculator</div><div class="g" style="top:calc(var(--u)*766.0);font-size:calc(var(--u)*35);font-weight:500;color:#14a064;right:calc(var(--u)*140);">Ratio: 1 USDT=111.5 INR</div><div class="abs" style="left:calc(var(--u)*136);top:calc(var(--u)*828);width:calc(var(--u)*207);height:calc(var(--u)*82);border-radius:calc(var(--u)*14);background:#0aa060;color:#fff;font-size:calc(var(--u)*42);font-weight:800;line-height:calc(var(--u)*84);text-align:center">USDT</div><input id="dpin" type="text" inputmode="decimal" placeholder="Please Enter A Number" autocomplete="off"><div class="dp-box" style="left:calc(var(--u)*103);top:calc(var(--u)*955);width:calc(var(--u)*460);height:calc(var(--u)*164)"></div><div class="dp-box" style="left:calc(var(--u)*590);top:calc(var(--u)*955);width:calc(var(--u)*459);height:calc(var(--u)*164)"></div><div class="g" style="top:calc(var(--u)*992.1);font-size:calc(var(--u)*38);font-weight:700;color:#4b4b4b;left:calc(var(--u)*103);width:calc(var(--u)*468);text-align:center;">Estimated bonus:</div><div class="g" style="top:calc(var(--u)*1040.3);font-size:calc(var(--u)*42);font-weight:800;color:#0f9f62;left:calc(var(--u)*103);width:calc(var(--u)*468);text-align:center;"><span id="dpbonus">0.00</span> Score</div><div class="g" style="top:calc(var(--u)*992.1);font-size:calc(var(--u)*38);font-weight:700;color:#4b4b4b;left:calc(var(--u)*590);width:calc(var(--u)*467);text-align:center;">You will receive:</div><div class="g" style="top:calc(var(--u)*1040.3);font-size:calc(var(--u)*42);font-weight:800;color:#0f9f62;left:calc(var(--u)*590);width:calc(var(--u)*467);text-align:center;"><span id="dprec">0.00</span> Score</div><div class="g" style="top:calc(var(--u)*1166.3);font-size:calc(var(--u)*42);font-weight:700;color:#555;left:calc(var(--u)*104);">Select Chain Type</div><div class="dp-box dp-ch" data-ch="tr" style="left:calc(var(--u)*103);top:calc(var(--u)*1243);width:calc(var(--u)*946);height:calc(var(--u)*159)"><div class="dp-rad" style="top:calc(var(--u)*54)"></div></div><svg class="abs" style="left:calc(var(--u)*141);top:calc(var(--u)*1283);width:calc(var(--u)*86);height:calc(var(--u)*86)" viewBox="0 0 86 86"><circle cx="43" cy="43" r="42" fill="#eef1f3"/><circle cx="43" cy="43" r="36" fill="#27a27d"/><path d="M26 28h34v8H47v6c9 .6 14 2 14 4s-5 3.4-14 4v14h-8V50c-9-.6-14-2-14-4s5-3.4 14-4v-6H26z" fill="#fff"/></svg><div class="g" style="top:calc(var(--u)*1262.3);font-size:calc(var(--u)*44);font-weight:800;color:#222;left:calc(var(--u)*256);">TRC20</div><div class="g" style="top:calc(var(--u)*1322.1);font-size:calc(var(--u)*36);font-weight:400;color:#6b7280;left:calc(var(--u)*256);">USDT-TRON Network</div><div class="dp-box dp-ch" data-ch="bs" style="left:calc(var(--u)*103);top:calc(var(--u)*1435);width:calc(var(--u)*946);height:calc(var(--u)*159)"><div class="dp-rad" style="top:calc(var(--u)*-138)"></div></div><svg class="abs" style="left:calc(var(--u)*141);top:calc(var(--u)*1474);width:calc(var(--u)*86);height:calc(var(--u)*86)" viewBox="0 0 86 86"><circle cx="43" cy="43" r="43" fill="#f3ba2f"/><g fill="#fff"><path d="M43 17l7 7-7 7-7-7z"/><path d="M43 55l7 7-7 7-7-7z"/><path d="M17 43l7-7 7 7-7 7z"/><path d="M55 43l7-7 7 7-7 7z"/><path d="M43 33l10 10-10 10-10-10z"/></g></svg><div class="g" style="top:calc(var(--u)*1454.3);font-size:calc(var(--u)*44);font-weight:800;color:#222;left:calc(var(--u)*256);">BSC(BEP20)</div><div class="g" style="top:calc(var(--u)*1514.1);font-size:calc(var(--u)*36);font-weight:400;color:#6b7280;left:calc(var(--u)*256);">USDT-BNB Smart Chain</div><div class="g" style="top:calc(var(--u)*1741.2);font-size:calc(var(--u)*40);font-weight:400;color:#10945f;left:calc(var(--u)*95);"><svg style="width:calc(var(--u)*36);height:calc(var(--u)*34);vertical-align:calc(var(--u)*-3);margin-right:calc(var(--u)*10)" viewBox="0 0 36 34" fill="none" stroke="#10945f" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="M18 3L33 31H3z"/><path d="M18 13v9M18 26v.5"/></svg>After the recharge is completed, please wait 3-5</div><div class="g" style="top:calc(var(--u)*1805.2);font-size:calc(var(--u)*40);font-weight:400;color:#10945f;left:calc(var(--u)*95);">minutes for the deposit to arrive.</div><button id="dpbtn" class="abs" style="left:calc(var(--u)*93);top:calc(var(--u)*1919);width:calc(var(--u)*973);height:calc(var(--u)*146);border-radius:calc(var(--u)*73);color:#fff;font-size:calc(var(--u)*62);font-weight:800;line-height:calc(var(--u)*150)">Deposit</button><div class="abs tu-foot"></div></div>
+<div class="view" id="team" style="background:#f5f7fb"><div class="tm-sc"><div class="tm-in"><div class="abs" style="left:calc(var(--u)*36);top:calc(var(--u)*61);width:calc(var(--u)*1087);height:calc(var(--u)*671);border-radius:calc(var(--u)*56);background:linear-gradient(120deg,#0f9d5c,#13b36a);box-shadow:0 calc(var(--u)*14) calc(var(--u)*30) rgba(20,150,95,.25)"></div><div class="g" style="top:calc(var(--u)*124.4);font-size:calc(var(--u)*46);font-weight:400;color:#fff;left:calc(var(--u)*36);width:calc(var(--u)*1087);text-align:center;">My Total Commissions:</div><div class="g" style="top:calc(var(--u)*186.1);font-size:calc(var(--u)*104);font-weight:800;color:#fff;left:calc(var(--u)*36);width:calc(var(--u)*1087);text-align:center;">+0.00</div><div class="tm-tile" style="left:calc(var(--u)*78);top:calc(var(--u)*316)"></div><div class="g" style="top:calc(var(--u)*333.0);font-size:calc(var(--u)*34);font-weight:400;color:#6b7280;left:calc(var(--u)*78);width:calc(var(--u)*492);text-align:center;">Commissions Yesterday</div><div class="g" style="top:calc(var(--u)*397.4);font-size:calc(var(--u)*48);font-weight:800;color:#0b7a47;left:calc(var(--u)*78);width:calc(var(--u)*492);text-align:center;">+0.00</div><div class="tm-tile" style="left:calc(var(--u)*590);top:calc(var(--u)*316)"></div><div class="g" style="top:calc(var(--u)*333.0);font-size:calc(var(--u)*34);font-weight:400;color:#6b7280;left:calc(var(--u)*590);width:calc(var(--u)*492);text-align:center;">Total Team Members</div><div class="g" style="top:calc(var(--u)*397.4);font-size:calc(var(--u)*48);font-weight:800;color:#0b7a47;left:calc(var(--u)*590);width:calc(var(--u)*492);text-align:center;">+0</div><div class="tm-tile" style="left:calc(var(--u)*78);top:calc(var(--u)*507)"></div><div class="g" style="top:calc(var(--u)*524.0);font-size:calc(var(--u)*34);font-weight:400;color:#6b7280;left:calc(var(--u)*78);width:calc(var(--u)*492);text-align:center;">Commissions Today</div><div class="g" style="top:calc(var(--u)*588.4);font-size:calc(var(--u)*48);font-weight:800;color:#0b7a47;left:calc(var(--u)*78);width:calc(var(--u)*492);text-align:center;">+0.00</div><div class="tm-tile" style="left:calc(var(--u)*590);top:calc(var(--u)*507)"></div><div class="g" style="top:calc(var(--u)*524.0);font-size:calc(var(--u)*34);font-weight:400;color:#6b7280;left:calc(var(--u)*590);width:calc(var(--u)*492);text-align:center;">Total Team Deposit</div><div class="g" style="top:calc(var(--u)*588.4);font-size:calc(var(--u)*48);font-weight:800;color:#0b7a47;left:calc(var(--u)*590);width:calc(var(--u)*492);text-align:center;">+0.00</div><svg class="abs" style="left:calc(var(--u)*36);top:calc(var(--u)*776);width:calc(var(--u)*1087);height:calc(var(--u)*697)" viewBox="0 0 1087 697" preserveAspectRatio="none"><path d="M0 657 V101 Q0 0 44 0 H320 Q348 0 368 22 L406 57 H1037 Q1087 57 1087 107 V657 Q1087 697 1047 697 H40 Q0 697 0 657 Z" fill="#0f8f5f"/></svg><div class="g" style="top:calc(var(--u)*794.4);font-size:calc(var(--u)*48);font-weight:500;color:#fff;left:calc(var(--u)*87);">Invitation</div><div class="abs" style="left:calc(var(--u)*85);top:calc(var(--u)*874);width:calc(var(--u)*992);height:calc(var(--u)*122);border-radius:calc(var(--u)*61);background:linear-gradient(90deg,#119b60,#16b66c);"></div><div class="g" style="top:calc(var(--u)*895.1);font-size:calc(var(--u)*70);font-weight:800;color:#fff;left:calc(var(--u)*132);">Link</div><div class="g" style="top:calc(var(--u)*904.6);font-size:calc(var(--u)*52);font-weight:400;color:#fff;right:calc(var(--u)*189);">ljvJbm</div><svg id="tmcopy" class="abs" style="left:calc(var(--u)*986);top:calc(var(--u)*915);width:calc(var(--u)*46);height:calc(var(--u)*44);cursor:pointer" viewBox="0 0 46 44" fill="none" stroke="#fff" stroke-width="3.6" stroke-linejoin="round"><rect x="14" y="3" width="28" height="26" rx="5"/><path d="M12 12H9a5 5 0 0 0-5 5v18a5 5 0 0 0 5 5h18a5 5 0 0 0 5-5v-3"/></svg><div class="abs" style="left:calc(var(--u)*38);top:calc(var(--u)*1035);width:calc(var(--u)*1084);height:calc(var(--u)*438);border-radius:calc(var(--u)*46);background:#fff;border:calc(var(--u)*3) solid #139a64;box-sizing:border-box"></div><div class="g" style="top:calc(var(--u)*1070.4);font-size:calc(var(--u)*46);font-weight:700;color:#111;left:calc(var(--u)*38);width:calc(var(--u)*1084);text-align:center;">New Team Members:</div><div class="abs" style="left:calc(var(--u)*97);top:calc(var(--u)*1193);width:calc(var(--u)*466);height:calc(var(--u)*214);border-radius:calc(var(--u)*34);background:#ecf7f1;border:calc(var(--u)*3) solid #cfeadc;box-sizing:border-box"></div><div class="g" style="top:calc(var(--u)*1153.0);font-size:calc(var(--u)*68);font-weight:800;color:#0f8f5f;left:calc(var(--u)*97);width:calc(var(--u)*466);text-align:center;">Level.B</div><div class="g" style="top:calc(var(--u)*1244.1);font-size:calc(var(--u)*38);font-weight:400;color:#444;left:calc(var(--u)*136);">Today:</div><div class="g" style="top:calc(var(--u)*1244.1);font-size:calc(var(--u)*38);font-weight:800;color:#0f8f5f;left:calc(var(--u)*517);">0</div><div class="g" style="top:calc(var(--u)*1308.1);font-size:calc(var(--u)*38);font-weight:400;color:#444;left:calc(var(--u)*136);">Yesterday:</div><div class="g" style="top:calc(var(--u)*1308.1);font-size:calc(var(--u)*38);font-weight:800;color:#0f8f5f;left:calc(var(--u)*517);">0</div><div class="abs" style="left:calc(var(--u)*597);top:calc(var(--u)*1193);width:calc(var(--u)*466);height:calc(var(--u)*214);border-radius:calc(var(--u)*34);background:#ecf7f1;border:calc(var(--u)*3) solid #cfeadc;box-sizing:border-box"></div><div class="g" style="top:calc(var(--u)*1153.0);font-size:calc(var(--u)*68);font-weight:800;color:#0f8f5f;left:calc(var(--u)*597);width:calc(var(--u)*466);text-align:center;">Level.C</div><div class="g" style="top:calc(var(--u)*1244.1);font-size:calc(var(--u)*38);font-weight:400;color:#444;left:calc(var(--u)*636);">Today:</div><div class="g" style="top:calc(var(--u)*1244.1);font-size:calc(var(--u)*38);font-weight:800;color:#0f8f5f;left:calc(var(--u)*1017);">0</div><div class="g" style="top:calc(var(--u)*1308.1);font-size:calc(var(--u)*38);font-weight:400;color:#444;left:calc(var(--u)*636);">Yesterday:</div><div class="g" style="top:calc(var(--u)*1308.1);font-size:calc(var(--u)*38);font-weight:800;color:#0f8f5f;left:calc(var(--u)*1017);">0</div><div class="abs" style="left:calc(var(--u)*38);top:calc(var(--u)*1518);width:calc(var(--u)*1083);height:calc(var(--u)*460);border-radius:calc(var(--u)*46);background:#fff;box-shadow:0 calc(var(--u)*10) calc(var(--u)*28) rgba(60,100,140,.08)"></div><div class="g" style="top:calc(var(--u)*1566.0);font-size:calc(var(--u)*66);font-weight:800;color:#111;left:calc(var(--u)*77);">Share APP to</div><div class="tm-sh" style="left:calc(var(--u)*76);top:calc(var(--u)*1677)" data-share="Telegram"></div><svg class="abs" style="left:calc(var(--u)*131);top:calc(var(--u)*1720);width:calc(var(--u)*120);height:calc(var(--u)*120)" viewBox="0 0 120 120"><circle cx="60" cy="60" r="60" fill="#2aa3e4"/><path d="M24 58 96 28 85 92 62 75 49 88 47 69Z" fill="#fff"/><path d="M47 69 85 40 60 72 49 88Z" fill="#cfe6f4"/></svg><div class="g" style="top:calc(var(--u)*1866.2);font-size:calc(var(--u)*40);font-weight:400;color:#222;left:calc(var(--u)*76);width:calc(var(--u)*230);text-align:center;">Telegram</div><div class="tm-sh" style="left:calc(var(--u)*335);top:calc(var(--u)*1677)" data-share="Facebook"></div><svg class="abs" style="left:calc(var(--u)*390);top:calc(var(--u)*1720);width:calc(var(--u)*120);height:calc(var(--u)*120)" viewBox="0 0 120 120"><circle cx="60" cy="60" r="60" fill="#1877f2"/><text x="60" y="94" font-size="92" font-weight="800" text-anchor="middle" fill="#fff" font-family="Arial,Helvetica,sans-serif">f</text></svg><div class="g" style="top:calc(var(--u)*1866.2);font-size:calc(var(--u)*40);font-weight:400;color:#222;left:calc(var(--u)*335);width:calc(var(--u)*230);text-align:center;">Facebook</div><div class="tm-sh" style="left:calc(var(--u)*595);top:calc(var(--u)*1677)" data-share="Whatsapp"></div><svg class="abs" style="left:calc(var(--u)*650);top:calc(var(--u)*1720);width:calc(var(--u)*120);height:calc(var(--u)*120)" viewBox="0 0 120 120"><circle cx="60" cy="60" r="60" fill="#2fd267"/><path d="M60 22a38 38 0 0 0-32 58l-5 18 19-5A38 38 0 1 0 60 22Z" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round"/><path d="M47 44c-2 6 4 18 16 25 6 3 10 2 12-3l-8-5-4 3c-5-2-9-6-11-11l3-4-4-9z" fill="#fff"/></svg><div class="g" style="top:calc(var(--u)*1866.2);font-size:calc(var(--u)*40);font-weight:400;color:#222;left:calc(var(--u)*595);width:calc(var(--u)*230);text-align:center;">Whatsapp</div><div class="tm-sh" style="left:calc(var(--u)*855);top:calc(var(--u)*1677)" data-share="Copy link"></div><svg class="abs" style="left:calc(var(--u)*910);top:calc(var(--u)*1720);width:calc(var(--u)*120);height:calc(var(--u)*120)" viewBox="0 0 120 120"><circle cx="60" cy="60" r="60" fill="#7a4df0"/><g fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round"><path d="M52 68a14 14 0 0 1 0-20l10-10a14 14 0 0 1 20 20l-5 5"/><path d="M68 52a14 14 0 0 1 0 20L58 82a14 14 0 0 1-20-20l5-5"/></g></svg><div class="g" style="top:calc(var(--u)*1866.2);font-size:calc(var(--u)*40);font-weight:400;color:#222;left:calc(var(--u)*855);width:calc(var(--u)*230);text-align:center;">Copy link</div><svg class="abs" style="left:calc(var(--u)*36);top:calc(var(--u)*2022);width:calc(var(--u)*1087);height:calc(var(--u)*498)" viewBox="0 0 1087 498" preserveAspectRatio="none"><path d="M0 458 V102 Q0 0 44 0 H610 Q638 0 658 22 L696 58 H1037 Q1087 58 1087 108 V458 Q1087 498 1047 498 H40 Q0 498 0 458 Z" fill="#0f8f5f"/></svg><div class="g" style="top:calc(var(--u)*2036.7);font-size:calc(var(--u)*56);font-weight:500;color:#fff;left:calc(var(--u)*87);">Commissions / Deposit</div><div class="abs" style="left:calc(var(--u)*38);top:calc(var(--u)*2135);width:calc(var(--u)*1084);height:calc(var(--u)*330);border-radius:calc(var(--u)*46);background:#fff;border:calc(var(--u)*3) solid #139a64;box-sizing:border-box"></div><div class="g" style="top:calc(var(--u)*2174.7);font-size:calc(var(--u)*56);font-weight:800;color:#0f8f5f;left:calc(var(--u)*121);">Level.B</div><div class="g" style="top:calc(var(--u)*2178.5);font-size:calc(var(--u)*50);font-weight:400;color:#777;right:calc(var(--u)*119);">0.00/0.00</div><div class="g" style="top:calc(var(--u)*2262.7);font-size:calc(var(--u)*56);font-weight:800;color:#0f8f5f;left:calc(var(--u)*121);">Level.C</div><div class="g" style="top:calc(var(--u)*2266.5);font-size:calc(var(--u)*50);font-weight:400;color:#777;right:calc(var(--u)*119);">0.00/0.00</div><div class="g" style="top:calc(var(--u)*2350.7);font-size:calc(var(--u)*56);font-weight:800;color:#0f8f5f;left:calc(var(--u)*121);">Level.D</div><div class="g" style="top:calc(var(--u)*2354.5);font-size:calc(var(--u)*50);font-weight:400;color:#777;right:calc(var(--u)*119);">0.00/0.00</div></div></div><div class="abs tu-head"></div><button class="abs tu-back" data-go="home" aria-label="Back"><svg style="position:absolute;left:calc(var(--u)*21);top:calc(var(--u)*26);width:calc(var(--u)*68);height:calc(var(--u)*52)" viewBox="0 0 68 52" fill="none" stroke="#0d9162" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M64 26H5M25 7 4 26l21 19"/></svg></button><div class="abs tu-title" style="top:calc(var(--u)*135.4);font-size:calc(var(--u)*62.5)">Team</div><div class="abs tu-foot"></div></div>
+<div class="view" id="ph" style="background:#f5f7fc"><div class="abs tu-head"></div><button class="abs tu-back" data-go="home" aria-label="Back"><svg style="position:absolute;left:calc(var(--u)*21);top:calc(var(--u)*26);width:calc(var(--u)*68);height:calc(var(--u)*52)" viewBox="0 0 68 52" fill="none" stroke="#0d9162" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M64 26H5M25 7 4 26l21 19"/></svg></button><div class="abs tu-title" style="top:calc(var(--u)*135.4);font-size:calc(var(--u)*62.5)">Payment History</div><div class="abs ph-wrap"></div><div class="ph-opt on" id="phr" style="left:calc(var(--u)*78);width:calc(var(--u)*494)">Receive</div><div class="ph-opt" id="php" style="left:calc(var(--u)*600);width:calc(var(--u)*470)">Purchase</div><div class="g" style="top:calc(var(--u)*405.2);font-size:calc(var(--u)*40);font-weight:400;color:#666;left:calc(var(--u)*0);width:calc(var(--u)*1159);text-align:center;">No more data</div><div class="abs tu-foot"></div></div>
+<div class="view" id="pay">
+  <div class="abs title">Payment</div>
+
+  <section class="abs card">
+    <i class="circ" style="left:calc(var(--u)*850);top:calc(var(--u)*-200);width:calc(var(--u)*380);height:calc(var(--u)*380);background:#e8bf33"></i>
+    <i class="circ" style="left:calc(var(--u)*835);top:calc(var(--u)*60);width:calc(var(--u)*464);height:calc(var(--u)*464);background:#3b82e8;opacity:.93"></i>
+    <div class="abs cb">Cashback</div>
+    <div class="abs pct">3.7%</div>
+    <i class="pbar" style="left:calc(var(--u)*582);height:calc(var(--u)*41);background:linear-gradient(#2fa877,#1c9a68)"></i>
+    <i class="pbar" style="left:calc(var(--u)*667);height:calc(var(--u)*111);background:linear-gradient(#78c7a3,#4fb68a)"></i>
+    <i class="pbar" style="left:calc(var(--u)*752);height:calc(var(--u)*195);background:linear-gradient(#b4e0cb,#8fd0b2)"></i>
+    <i class="pbar" style="left:calc(var(--u)*837);height:calc(var(--u)*79);background:linear-gradient(rgba(220,232,250,.92),rgba(190,212,245,.92))"></i>
+    <i class="pbar" style="left:calc(var(--u)*924);height:calc(var(--u)*126);background:linear-gradient(rgba(235,242,252,.95),rgba(215,228,250,.95))"></i>
+    <div class="pbox" style="left:calc(var(--u)*73);top:calc(var(--u)*326);width:calc(var(--u)*464);height:calc(var(--u)*306)"><div class="l">Balance</div><div class="v" style="top:calc(var(--u)*130)">∫ 88</div></div>
+    <div class="pbox" style="left:calc(var(--u)*560);top:calc(var(--u)*326);width:calc(var(--u)*451);height:calc(var(--u)*143)"><div class="l">Reward</div><div class="v" style="top:calc(var(--u)*44)">∫ 0</div></div>
+    <div class="pbox" style="left:calc(var(--u)*560);top:calc(var(--u)*492);width:calc(var(--u)*451);height:calc(var(--u)*143)"><div class="l">Pending</div><div class="v" style="top:calc(var(--u)*44)">∫ 0</div></div>
+  </section>
+
+  <div class="abs warn"><svg viewBox="0 0 36 34" fill="none" stroke="#10945f" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="M18 3L33 31H3z"/><path d="M18 13v9M18 26v.5"/></svg>Please use Freecharge or Phonepe or Mobikwik or MoneyView wallet for payment!</div>
+
+  <div class="abs tabs">
+    <div class="tab">Top Picks</div>
+    <div class="tab">100-200</div>
+    <div class="tab on">201-400<svg viewBox="0 0 26 40"><path d="M1 16L13 4l12 12zM1 26l12 12 12-12z" fill="#a9cdbb"/></svg></div>
+    <div class="tab">401-800</div>
+    <div class="tab">801-1500</div>
+  </div>
+
+  <section class="abs list"><p>No Data</p></section>
+
+  </div>
+<nav>
+    <div class="it home" data-view="home" style="left:calc(var(--u)*17)"><svg viewBox="0 0 24 24"><path d="M12 2.5l9.5 8.2V12h-2.2v9H14v-6h-4v6H4.7v-9H2.5v-1.3z"/></svg><span>Home</span></div>
+    <div class="it pay" data-view="pay" style="left:calc(var(--u)*240);--lt:calc(var(--u)*148);--fs:calc(var(--u)*34)"><svg viewBox="0 0 24 24" ><rect x="2" y="5.5" width="20" height="13" rx="2.5"/><rect x="2" y="8.8" width="20" height="2.4" fill="#fff"/><rect x="10" y="14.2" width="5" height="2" rx="1" fill="#fff"/></svg><span>Payment</span></div>
+    <div class="fab" data-view="tool"><svg viewBox="0 0 24 24" preserveAspectRatio="none"><rect x="3" y="9" width="18" height="12" rx="3" fill="currentColor"/><rect x="14" y="13" width="8" height="4.5" rx="2.2" fill="#f2c22e" stroke="currentColor" stroke-width="1"/><path d="M12 7V3M7 5l1.3 1.5M17 5l-1.3 1.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg></div>
+    <div class="it" data-view="stats" style="left:calc(var(--u)*686);--lt:calc(var(--u)*153);--fs:calc(var(--u)*33)"><svg viewBox="0 0 24 24" preserveAspectRatio="none"><circle cx="12" cy="7" r="3.6"/><circle cx="4.8" cy="9" r="2.6"/><circle cx="19.2" cy="9" r="2.6"/><path d="M5.5 21c0-4.5 2.8-7 6.5-7s6.5 2.5 6.5 7zM0.5 19c0-3 1.6-5 4-5.4-.8 1.4-1.2 3.4-1 5.4zM23.5 19c0-3-1.6-5-4-5.4.8 1.4 1.2 3.4 1 5.4z"/></svg><span>Statistics</span></div>
+    <div class="it" data-view="my" style="left:calc(var(--u)*911)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5" fill="currentColor"/><rect x="5.5" y="9.5" width="13" height="5" rx="2.5" fill="#fff"/></svg><span>My</span></div>
+    
+  </nav>
+</div>
+
+<script>
+(function(){
+  var views={home:document.getElementById('home'),pay:document.getElementById('pay'),tool:document.getElementById('tool'),stats:document.getElementById('stats'),my:document.getElementById('my'),tut:document.getElementById('tut'),svc:document.getElementById('svc'),msg:document.getElementById('msg'),pin:document.getElementById('pin'),int:document.getElementById('int'),dep:document.getElementById('dep'),team:document.getElementById('team'),ph:document.getElementById('ph')};
+  var items=document.querySelectorAll('nav [data-view]');
+  function show(v){
+    if(!views[v]) v='home';
+    for(var k in views) views[k].classList.toggle('show',k===v);
+    items.forEach(function(el){el.classList.toggle('on',el.dataset.view===v)});
+    document.querySelector('.app').classList.toggle('nonav',['tut','svc','msg','pin','int','dep','team','ph'].indexOf(v)>-1);
+    try{history.replaceState(null,'',v==='pay'?'#payment':v==='tool'?'#tool':v==='stats'?'#statistics':v==='my'?'#my':v==='tut'?'#tutorial':v==='svc'?'#service':v==='msg'?'#message':v==='pin'?'#pin':v==='int'?'#integral':v==='tool'?'#tool':v==='dep'?'#deposit':v==='team'?'#team':v==='ph'?'#history':'#home')}catch(e){}
+  }
+  items.forEach(function(el){el.addEventListener('click',function(){show(el.dataset.view)})});
+  document.querySelectorAll('[data-go]').forEach(function(el){el.addEventListener('click',function(){show(el.dataset.go)})});
+  show(location.hash==='#payment'?'pay':location.hash==='#tool'?'tool':location.hash==='#statistics'?'stats':location.hash==='#my'?'my':location.hash==='#tutorial'?'tut':location.hash==='#service'?'svc':location.hash==='#message'?'msg':location.hash==='#pin'?'pin':location.hash==='#integral'?'int':location.hash==='#deposit'?'dep':location.hash==='#team'?'team':location.hash==='#history'?'ph':'home');
+})();
+</script>
+<script>
+document.querySelectorAll('a.sv-card').forEach(function(a){
+  a.addEventListener('click',function(e){
+    e.preventDefault();
+    var android=/Android/i.test(navigator.userAgent);
+    var url=android
+      ? 'intent://resolve?domain=Aditya70iou#Intent;scheme=tg;package=org.telegram.messenger;S.browser_fallback_url=https%3A%2F%2Ft.me%2FAditya70iou;end'
+      : 'tg://resolve?domain=Aditya70iou';
+    window.location.href=url;
+  });
+});
+</script>
+<script>
+(function(){
+  var rows=[[],[],[]];
+  document.querySelectorAll('#pin .pn-row input').forEach(function(inp){
+    var r=+inp.dataset.r; rows[r].push(inp);
+    inp.addEventListener('input',function(){
+      inp.value=inp.value.replace(/\D/g,'').slice(0,1);
+      var i=rows[r].indexOf(inp);
+      if(inp.value&&i<5) rows[r][i+1].focus();
+      check();
+    });
+    inp.addEventListener('keydown',function(e){
+      var i=rows[r].indexOf(inp);
+      if(e.key==='Backspace'&&!inp.value&&i>0){rows[r][i-1].focus();}
+    });
+  });
+  function val(r){return rows[r].map(function(x){return x.value}).join('')}
+  var ok=document.getElementById('pnok');
+  function check(){
+    var o=val(0),n=val(1),c=val(2);
+    ok.classList.toggle('ready',(o===''||o.length===6)&&n.length===6&&n===c);
+  }
+  ok.addEventListener('click',function(){
+    if(!ok.classList.contains('ready')) return;
+    rows.forEach(function(r){r.forEach(function(x){x.value=''})});
+    check();
+    document.querySelector('#pin [data-go=my]').click();
+  });
+  var a=document.getElementById('scin'),b=document.getElementById('scout');
+  function pick(on,off){on.classList.add('on');on.classList.remove('off');off.classList.remove('on');off.classList.add('off');}
+  a.addEventListener('click',function(){pick(a,b)});
+  b.addEventListener('click',function(){pick(b,a)});
+  b.classList.add('off');
+})();
+</script>
+<div class="toast" id="toast">Copied</div>
+<script>
+(function(){
+  var app=document.querySelector('.app'), toast=document.getElementById('toast');
+  app.appendChild(toast);
+  function say(t){toast.textContent=t;toast.classList.add('show');setTimeout(function(){toast.classList.remove('show')},1400)}
+  function copy(t){
+    try{ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).catch(function(){})} else {var ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove()} }catch(e){}
+    say('Copied');
+  }
+  /* Deposit */
+  var inp=document.getElementById('dpin'),rec=document.getElementById('dprec'),btn=document.getElementById('dpbtn'),chain=null;
+  function upd(){
+    var v=parseFloat(inp.value);
+    rec.textContent=(isFinite(v)&&v>0?v*111.5:0).toFixed(2);
+    btn.classList.toggle('ready',isFinite(v)&&v>0&&!!chain);
+  }
+  inp.addEventListener('input',function(){inp.value=inp.value.replace(/[^0-9.]/g,'').replace(/(\..*)\./g,'$1');upd()});
+  document.querySelectorAll('.dp-ch').forEach(function(c){
+    c.addEventListener('click',function(){
+      document.querySelectorAll('.dp-ch').forEach(function(o){o.classList.remove('on')});
+      c.classList.add('on'); chain=c.dataset.ch; upd();
+    });
+  });
+  /* Team */
+  document.getElementById('tmcopy').addEventListener('click',function(){copy('ljvJbm')});
+  document.querySelectorAll('.tm-sh').forEach(function(el){
+    el.addEventListener('click',function(){ if(el.dataset.share==='Copy link') copy('ljvJbm'); });
+  });
+  /* Payment history */
+  var r=document.getElementById('phr'),p=document.getElementById('php');
+  r.addEventListener('click',function(){r.classList.add('on');p.classList.remove('on')});
+  p.addEventListener('click',function(){p.classList.add('on');r.classList.remove('on')});
+})();
+</script>
+<script>
+(function(){
+  var u = null;
+  try { u = JSON.parse(localStorage.getItem('user')); } catch(e) {}
+  if (!u || !u.username) { window.location.href = './index.html'; return; }
+  document.querySelector('.name').textContent = u.username;
+  if (u.id) {
+    document.querySelector('.id').innerHTML = 'ID:&nbsp; ' + u.id;
+    document.querySelector('.copy').onclick = function() {
+      if (navigator.clipboard) navigator.clipboard.writeText(String(u.id));
+    };
+  }
+  document.querySelector('.m-out').addEventListener('click', function() {
+    localStorage.removeItem('user');
+    window.location.href = './index.html';
+  });
+})();
+</script>
+</body>
+</html>
