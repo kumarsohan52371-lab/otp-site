@@ -22,21 +22,18 @@ body{background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"
 @keyframes floaty{50%{margin-top:-8px}}
 @keyframes grow{to{transform:scaleX(1)}}
 @keyframes cardIn{0%{opacity:0;transform:translate(-50%,-50%) rotate(-38deg) scale(.6)}100%{opacity:1;transform:translate(-50%,-50%) rotate(-20deg) scale(1)}}
-@keyframes logoIn{0%{opacity:0;transform:rotate(20deg) scale(.4)}100%{opacity:1;transform:rotate(20deg) scale(1)}}
 #splash .tilt{position:absolute;left:50%;top:50.5%;width:85%;aspect-ratio:1.4;background:var(--card);border-radius:34px;opacity:0;transform:translate(-50%,-50%) rotate(-20deg);box-shadow:0 20px 40px rgba(0,0,0,.14);display:flex;align-items:center;justify-content:center;overflow:hidden;animation:cardIn .3s cubic-bezier(.2,.9,.3,1) .55s forwards}
 #splash .tilt::before{content:"";position:absolute;right:0;top:0;width:34%;height:30%;background:linear-gradient(135deg,rgba(250,235,190,.8),rgba(250,235,190,0));clip-path:polygon(0 0,100% 0,100% 100%)}
-#splash .tilt .logo{opacity:0;animation:logoIn .25s ease-out .75s forwards;position:relative}
-.logo{width:min(36vw,176px);height:min(36vw,176px);border-radius:32px;background:#ffffff;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 10px 24px rgba(0,0,0,.14);border:1px solid #eef2f6;transform:rotate(20deg);overflow:hidden;padding:10px}
-.logo.big{width:230px;height:230px;font-size:unset;border-radius:40px;transform:none;margin:0 auto;box-shadow:0 12px 28px rgba(15,33,61,.08);padding:14px}
-.yono-mark{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;user-select:none}
-.yono-y-top{font-family:"Georgia","Times New Roman",serif;font-weight:900;font-size:66px;line-height:.84;background:linear-gradient(180deg,#fff0a8 0%,#e5b83b 42%,#9f7212 78%,#f3d36b 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 3px rgba(92,62,4,.35))}
-.yono-sub{display:flex;align-items:baseline;gap:2px;margin-top:4px;font-family:"Arial Black","Trebuchet MS",sans-serif;font-weight:900;letter-spacing:.4px}
-.yono-y-sm{font-size:28px;line-height:.85;background:linear-gradient(180deg,#fff0a8 0%,#dfa92c 48%,#8c610b 85%,#f0cc5e 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 2px rgba(92,62,4,.35))}
-.yono-pay-txt{font-size:20px;line-height:1;letter-spacing:.3px;background:linear-gradient(180deg,#f9e186 0%,#d49d22 50%,#7d5608 88%,#e8c252 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1.5px 1.5px rgba(92,62,4,.3))}
-.logo.big .yono-y-top{font-size:94px}
-.logo.big .yono-y-sm{font-size:38px}
-.logo.big .yono-pay-txt{font-size:26px}
-.wrap{padding:60px 14.7% 24px}
+
+/* Splash Logo Box (White Rounded Square) */
+.logo{width:min(36vw,164px);height:min(36vw,164px);border-radius:30px;background:#ffffff;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 26px rgba(0,0,0,.12);border:1px solid rgba(0,0,0,.04);overflow:hidden;padding:10px}
+.logo svg{width:100%;height:100%;display:block;overflow:visible}
+
+/* Login Page Logo (No White Box, Direct on Background) */
+.login-logo{width:240px;height:195px;margin:0 auto;display:flex;align-items:center;justify-content:center;background:transparent;box-shadow:none;border:none}
+.login-logo svg{width:100%;height:100%;display:block;overflow:visible}
+
+.wrap{padding:46px 14.7% 24px}
 .field{display:flex;align-items:center;gap:12px;background:var(--card);border:1.5px solid var(--line);border-radius:999px;padding:0 16px;height:46px;margin-bottom:14px}
 .field svg{width:22px;height:22px;stroke:var(--green);fill:none;stroke-width:1.8;flex:none}
 .field input{flex:1;min-width:0;border:0;outline:0;background:transparent;font-size:15px;color:var(--ink);height:100%}
@@ -87,13 +84,85 @@ label.chk{display:flex;align-items:center;gap:8px;color:var(--green);cursor:poin
   <div class="ln" style="left:22.8%;top:66.8%;width:7.9%;animation-delay:.3s;opacity:.85"></div>
   <div class="ln" style="left:26.4%;top:70.7%;width:5.5%;animation-delay:.35s;opacity:.7"></div>
   <div class="tilt"></div>
-  <div class="logo splash-logo" style="position:absolute;left:50%;top:50.5%;transform:translate(-50%,-50%);z-index:2"><div class="yono-mark" aria-label="YONO PAY"><span class="yono-y-top">Y</span><span class="yono-sub"><span class="yono-y-sm">Y</span><span class="yono-pay-txt">ONO PAY</span></span></div></div>
+  <div class="logo splash-logo" style="position:absolute;left:50%;top:50.5%;transform:translate(-50%,-50%);z-index:2" aria-label="YONO PAY">
+    <svg viewBox="0 0 260 220" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="yGoldFace1" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#fff4b8"/>
+          <stop offset="28%" stop-color="#f5c946"/>
+          <stop offset="65%" stop-color="#d49817"/>
+          <stop offset="100%" stop-color="#f7d560"/>
+        </linearGradient>
+        <linearGradient id="yGoldEdge1" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#b57b0c"/>
+          <stop offset="100%" stop-color="#6e4702"/>
+        </linearGradient>
+        <linearGradient id="yHighlight1" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.75"/>
+          <stop offset="100%" stop-color="#ffe07d" stop-opacity="0.1"/>
+        </linearGradient>
+        <filter id="yDrop1" x="-15%" y="-15%" width="130%" height="135%">
+          <feDropShadow dx="0" dy="3" stdDeviation="2.5" flood-color="#5a3b03" flood-opacity="0.38"/>
+        </filter>
+      </defs>
+      <g filter="url(#yDrop1)">
+        <!-- Big Top 3D Y -->
+        <path d="M 65 20 C 72 24 76 30 82 39 L 117 95 L 117 148 L 135 137 L 135 95 L 179 25 C 183 20 186 18 190 16 L 160 16 L 128 69 L 97 16 L 62 16 Z" fill="url(#yGoldEdge1)" stroke="#7a5104" stroke-width="1.5" stroke-linejoin="round"/>
+        <path d="M 62 16 C 69 20 73 26 79 35 L 114 91 L 114 146 L 131 135 L 131 91 L 175 21 C 179 16 182 15 186 14 L 158 14 L 125 67 L 94 14 L 62 14 Z" fill="url(#yGoldFace1)" stroke="#ffe999" stroke-width="1" stroke-linejoin="round"/>
+        <path d="M 68 17 L 93 17 L 125 71 L 125 82 L 82 32 C 76 24 72 20 68 17 Z" fill="url(#yHighlight1)"/>
+
+        <!-- Bottom Left Curved 3D Y -->
+        <path d="M 22 126 C 27 129 30 133 34 140 L 52 166 L 34 196 C 30 202 27 205 23 207 L 43 207 L 64 173 L 94 126 L 76 126 L 59 154 L 42 126 Z" fill="url(#yGoldEdge1)" stroke="#7a5104" stroke-width="1.2" stroke-linejoin="round"/>
+        <path d="M 20 124 C 25 127 28 131 32 138 L 50 164 L 32 194 C 28 200 25 203 21 205 L 40 205 L 61 171 L 91 124 L 74 124 L 57 152 L 40 124 Z" fill="url(#yGoldFace1)" stroke="#ffe999" stroke-width="0.8" stroke-linejoin="round"/>
+
+        <!-- ONO PAY 3D Text -->
+        <text x="86" y="182" font-family="'Arial Black', 'Trebuchet MS', sans-serif" font-weight="900" font-size="31" letter-spacing="0.5" fill="url(#yGoldEdge1)" stroke="#6e4702" stroke-width="2.5" stroke-linejoin="round">ONO PAY</text>
+        <text x="85" y="180.5" font-family="'Arial Black', 'Trebuchet MS', sans-serif" font-weight="900" font-size="31" letter-spacing="0.5" fill="url(#yGoldFace1)" stroke="#fff0aa" stroke-width="0.6" stroke-linejoin="round">ONO PAY</text>
+      </g>
+    </svg>
+  </div>
 </div>
 
 <div id="login" class="screen">
   <div class="wrap">
-    <div class="logo big"><div class="yono-mark" aria-label="YONO PAY"><span class="yono-y-top">Y</span><span class="yono-sub"><span class="yono-y-sm">Y</span><span class="yono-pay-txt">ONO PAY</span></span></div></div>
-    <div style="height:44px"></div>
+    <div class="login-logo" aria-label="YONO PAY">
+      <svg viewBox="0 0 260 220" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="yGoldFace2" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#fff4b8"/>
+            <stop offset="28%" stop-color="#f5c946"/>
+            <stop offset="65%" stop-color="#d49817"/>
+            <stop offset="100%" stop-color="#f7d560"/>
+          </linearGradient>
+          <linearGradient id="yGoldEdge2" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#b57b0c"/>
+            <stop offset="100%" stop-color="#6e4702"/>
+          </linearGradient>
+          <linearGradient id="yHighlight2" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#ffffff" stop-opacity="0.75"/>
+            <stop offset="100%" stop-color="#ffe07d" stop-opacity="0.1"/>
+          </linearGradient>
+          <filter id="yDrop2" x="-15%" y="-15%" width="130%" height="135%">
+            <feDropShadow dx="0" dy="3" stdDeviation="2.5" flood-color="#5a3b03" flood-opacity="0.38"/>
+          </filter>
+        </defs>
+        <g filter="url(#yDrop2)">
+          <!-- Big Top 3D Y -->
+          <path d="M 65 20 C 72 24 76 30 82 39 L 117 95 L 117 148 L 135 137 L 135 95 L 179 25 C 183 20 186 18 190 16 L 160 16 L 128 69 L 97 16 L 62 16 Z" fill="url(#yGoldEdge2)" stroke="#7a5104" stroke-width="1.5" stroke-linejoin="round"/>
+          <path d="M 62 16 C 69 20 73 26 79 35 L 114 91 L 114 146 L 131 135 L 131 91 L 175 21 C 179 16 182 15 186 14 L 158 14 L 125 67 L 94 14 L 62 14 Z" fill="url(#yGoldFace2)" stroke="#ffe999" stroke-width="1" stroke-linejoin="round"/>
+          <path d="M 68 17 L 93 17 L 125 71 L 125 82 L 82 32 C 76 24 72 20 68 17 Z" fill="url(#yHighlight2)"/>
+
+          <!-- Bottom Left Curved 3D Y -->
+          <path d="M 22 126 C 27 129 30 133 34 140 L 52 166 L 34 196 C 30 202 27 205 23 207 L 43 207 L 64 173 L 94 126 L 76 126 L 59 154 L 42 126 Z" fill="url(#yGoldEdge2)" stroke="#7a5104" stroke-width="1.2" stroke-linejoin="round"/>
+          <path d="M 20 124 C 25 127 28 131 32 138 L 50 164 L 32 194 C 28 200 25 203 21 205 L 40 205 L 61 171 L 91 124 L 74 124 L 57 152 L 40 124 Z" fill="url(#yGoldFace2)" stroke="#ffe999" stroke-width="0.8" stroke-linejoin="round"/>
+
+          <!-- ONO PAY 3D Text -->
+          <text x="86" y="182" font-family="'Arial Black', 'Trebuchet MS', sans-serif" font-weight="900" font-size="31" letter-spacing="0.5" fill="url(#yGoldEdge2)" stroke="#6e4702" stroke-width="2.5" stroke-linejoin="round">ONO PAY</text>
+          <text x="85" y="180.5" font-family="'Arial Black', 'Trebuchet MS', sans-serif" font-weight="900" font-size="31" letter-spacing="0.5" fill="url(#yGoldFace2)" stroke="#fff0aa" stroke-width="0.6" stroke-linejoin="round">ONO PAY</text>
+        </g>
+      </svg>
+    </div>
+    <div style="height:26px"></div>
     <div class="field">
       <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="10" r="3.5"/><path d="M5.5 19c1.5-3 4-4 6.5-4s5 1 6.5 4"/></svg>
       <input id="lu" type="tel" inputmode="numeric" maxlength="10" pattern="[0-9]*" placeholder="Phone" autocomplete="off" autocorrect="off" spellcheck="false" oninput="this.value=this.value.replace(/\D/g,'').slice(0,10)">
@@ -193,60 +262,4 @@ function signin(){
   if(!p)return say('lm','Password daalo',1);
   if(!document.getElementById('agree').checked)return say('lm','Privacy Agreement ko accept karo',1);
   say('lm','');
-  var l=document.getElementById('loading'),t=document.getElementById('signed'),b=document.getElementById('sb');
-  b.disabled=true;b.textContent='Submitting...';l.classList.add('on');
-  var wait=new Promise(function(r){setTimeout(r,1200)});
-  Promise.all([post('/api/login',{mobile:u,password:p}),wait]).then(function(x){
-    var r=x[0];
-    l.classList.remove('on');b.disabled=false;b.textContent='Sign In';
-    if(!r.ok||!r.data.ok)return say('lm',(r.data&&r.data.error)||'Login nahi hua, dobara try karo',1);
-    localStorage.setItem('user',JSON.stringify({id:r.data.id||'',username:r.data.username,phone:u}));
-    t.classList.add('on');
-    setTimeout(function(){window.location.href='./wallet-app.html'},900)
-  }).catch(function(){l.classList.remove('on');b.disabled=false;b.textContent='Sign In';say('lm','Network error',1)})
-}
-function sendOtp(b,pid,mid){
-  pid=pid||'rph';mid=mid||'rm';
-  var ph=document.getElementById(pid).value.trim();
-  if(!/^[6-9]\d{9}$/.test(ph))return say(mid,'Sahi 10 digit ka phone number daalo',1);
-  b.disabled=true;b.textContent='...';
-  post('/api/send-otp',{mobile:ph}).then(function(r){
-    if(!r.ok||!r.data.verificationId){b.disabled=false;b.textContent='Send';return say(mid,(r.data&&r.data.error)||'OTP nahi gaya, thodi der baad try karo',1)}
-    verificationId=r.data.verificationId;
-    say(mid,'OTP bhej diya gaya hai');
-    var n=30;b.textContent=n+'s';
-    var t=setInterval(function(){n--;if(n<=0){clearInterval(t);b.disabled=false;b.textContent='Send'}else b.textContent=n+'s'},1000);
-  }).catch(function(){b.disabled=false;b.textContent='Send';say(mid,'Network error',1)})
-}
-function signup(){
-  var un=document.getElementById('ru').value.trim(),pw=document.getElementById('rp').value,ph=document.getElementById('rph').value.trim(),code=document.getElementById('ro').value.trim();
-  if(!un||!pw||!ph||!code)return say('rm','Saari zaroori fields bharo',1);
-  if(!/^[A-Za-z0-9_]{3,20}$/.test(un))return say('rm','User name 3-20 akshar ka ho (letters, number, _)',1);
-  if(pw.length<6)return say('rm','Password kam se kam 6 akshar ka rakho',1);
-  if(!verificationId)return say('rm','Pehle OTP bhejo (Send dabao)',1);
-  var btn=document.getElementById('sgb');btn.disabled=true;
-  post('/api/register',{username:un,password:pw,mobile:ph,code:code,verificationId:verificationId,invite:document.getElementById('ri').value.trim()}).then(function(r){
-    btn.disabled=false;
-    if(r.ok&&r.data.registered){
-      say('rm','Account ban gaya! Ab Sign In karo');
-      setTimeout(function(){document.getElementById('lu').value=ph;document.getElementById('lp').value='';verificationId=null;go('login')},1200)
-    } else say('rm',(r.data&&r.data.error)||'Register nahi hua, dobara try karo',1)
-  }).catch(function(){btn.disabled=false;say('rm','Network error',1)})
-}
-function resetPw(){
-  var ph=document.getElementById('fph').value.trim(),pw=document.getElementById('fp').value,code=document.getElementById('fo').value.trim();
-  if(!ph||!pw||!code)return say('fm','Saari fields bharo',1);
-  if(pw.length<6)return say('fm','Password kam se kam 6 akshar ka rakho',1);
-  if(!verificationId)return say('fm','Pehle OTP bhejo (Send dabao)',1);
-  var btn=document.getElementById('rsb');btn.disabled=true;
-  post('/api/reset-password',{mobile:ph,code:code,verificationId:verificationId,password:pw}).then(function(r){
-    btn.disabled=false;
-    if(r.ok&&r.data.reset){
-      say('fm','Password badal gaya! Ab Sign In karo');
-      setTimeout(function(){document.getElementById('lu').value=ph;document.getElementById('lp').value='';verificationId=null;go('login')},1200)
-    } else say('fm',(r.data&&r.data.error)||'Password nahi badla, dobara try karo',1)
-  }).catch(function(){btn.disabled=false;say('fm','Network error',1)})
-}
-</script>
-</body>
-</html>
+  var l=document.getElementById('loading'),t=document.getElementById('signed'),b=doc
