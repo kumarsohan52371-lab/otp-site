@@ -26,8 +26,16 @@ body{background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"
 #splash .tilt{position:absolute;left:50%;top:50.5%;width:85%;aspect-ratio:1.4;background:var(--card);border-radius:34px;opacity:0;transform:translate(-50%,-50%) rotate(-20deg);box-shadow:0 20px 40px rgba(0,0,0,.14);display:flex;align-items:center;justify-content:center;overflow:hidden;animation:cardIn .3s cubic-bezier(.2,.9,.3,1) .55s forwards}
 #splash .tilt::before{content:"";position:absolute;right:0;top:0;width:34%;height:30%;background:linear-gradient(135deg,rgba(250,235,190,.8),rgba(250,235,190,0));clip-path:polygon(0 0,100% 0,100% 100%)}
 #splash .tilt .logo{opacity:0;animation:logoIn .25s ease-out .75s forwards;position:relative}
-.logo{width:min(28vw,134px);height:min(28vw,134px);border-radius:26px;background:linear-gradient(145deg,#4b1d6e,#7a2a8f);display:flex;align-items:center;justify-content:center;font-size:64px;box-shadow:0 8px 20px rgba(0,0,0,.18);transform:rotate(20deg)}
-.logo.big{width:185px;height:185px;font-size:92px;border-radius:36px;transform:none;margin:0 auto}
+.logo{width:min(36vw,176px);height:min(36vw,176px);border-radius:32px;background:#ffffff;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 10px 24px rgba(0,0,0,.14);border:1px solid #eef2f6;transform:rotate(20deg);overflow:hidden;padding:10px}
+.logo.big{width:230px;height:230px;font-size:unset;border-radius:40px;transform:none;margin:0 auto;box-shadow:0 12px 28px rgba(15,33,61,.08);padding:14px}
+.yono-mark{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;user-select:none}
+.yono-y-top{font-family:"Georgia","Times New Roman",serif;font-weight:900;font-size:66px;line-height:.84;background:linear-gradient(180deg,#fff0a8 0%,#e5b83b 42%,#9f7212 78%,#f3d36b 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 3px rgba(92,62,4,.35))}
+.yono-sub{display:flex;align-items:baseline;gap:2px;margin-top:4px;font-family:"Arial Black","Trebuchet MS",sans-serif;font-weight:900;letter-spacing:.4px}
+.yono-y-sm{font-size:28px;line-height:.85;background:linear-gradient(180deg,#fff0a8 0%,#dfa92c 48%,#8c610b 85%,#f0cc5e 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 2px rgba(92,62,4,.35))}
+.yono-pay-txt{font-size:20px;line-height:1;letter-spacing:.3px;background:linear-gradient(180deg,#f9e186 0%,#d49d22 50%,#7d5608 88%,#e8c252 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1.5px 1.5px rgba(92,62,4,.3))}
+.logo.big .yono-y-top{font-size:94px}
+.logo.big .yono-y-sm{font-size:38px}
+.logo.big .yono-pay-txt{font-size:26px}
 .wrap{padding:60px 14.7% 24px}
 .field{display:flex;align-items:center;gap:12px;background:var(--card);border:1.5px solid var(--line);border-radius:999px;padding:0 16px;height:46px;margin-bottom:14px}
 .field svg{width:22px;height:22px;stroke:var(--green);fill:none;stroke-width:1.8;flex:none}
@@ -62,6 +70,9 @@ label.chk{display:flex;align-items:center;gap:8px;color:var(--green);cursor:poin
 @keyframes rot{to{transform:rotate(360deg)}}
 .btn:disabled{opacity:.6;cursor:default}
 @media (prefers-reduced-motion:reduce){.ring{animation-duration:2.4s}}
+
+.splash-logo{opacity:0;animation:splashLogoIn .35s cubic-bezier(.2,.9,.3,1) .65s forwards}
+@keyframes splashLogoIn{0%{opacity:0;transform:translate(-50%,-50%) scale(.65)}100%{opacity:1;transform:translate(-50%,-50%) scale(1)}}
 </style>
 </head>
 <body>
@@ -75,12 +86,13 @@ label.chk{display:flex;align-items:center;gap:8px;color:var(--green);cursor:poin
   <div class="ln" style="left:19.2%;top:62.9%;width:11.6%;animation-delay:.25s"></div>
   <div class="ln" style="left:22.8%;top:66.8%;width:7.9%;animation-delay:.3s;opacity:.85"></div>
   <div class="ln" style="left:26.4%;top:70.7%;width:5.5%;animation-delay:.35s;opacity:.7"></div>
-  <div class="tilt"><div class="logo">🐘</div></div>
+  <div class="tilt"></div>
+  <div class="logo splash-logo" style="position:absolute;left:50%;top:50.5%;transform:translate(-50%,-50%);z-index:2"><div class="yono-mark" aria-label="YONO PAY"><span class="yono-y-top">Y</span><span class="yono-sub"><span class="yono-y-sm">Y</span><span class="yono-pay-txt">ONO PAY</span></span></div></div>
 </div>
 
 <div id="login" class="screen">
   <div class="wrap">
-    <div class="logo big">🐘</div>
+    <div class="logo big"><div class="yono-mark" aria-label="YONO PAY"><span class="yono-y-top">Y</span><span class="yono-sub"><span class="yono-y-sm">Y</span><span class="yono-pay-txt">ONO PAY</span></span></div></div>
     <div style="height:44px"></div>
     <div class="field">
       <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="10" r="3.5"/><path d="M5.5 19c1.5-3 4-4 6.5-4s5 1 6.5 4"/></svg>
